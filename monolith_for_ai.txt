@@ -1,0 +1,4115 @@
+PROJECT FILE INDEX:
+- config.h
+- control/control.h
+- control/control.ino
+- dryRun/dryRun.h
+- dryRun/dryRun.ino
+- encoder/encoder.h
+- imu/imu.h
+- motor/motor.h
+- motor/motor.ino
+- sensors/sensors.h
+- sensors/sensors.ino
+
+============================================================
+FILE: config.h
+============================================================
+#pragma once
+#include <Arduino.h>
+
+#ifndef WIFI_ENABLED
+#define WIFI_ENABLED              1
+#endif
+
+#define PIN_PWMA                 32
+#define PIN_AIN1                 33
+#define PIN_AIN2                 25
+#define PIN_PWMB                 14
+#define PIN_BIN1                 26
+#define PIN_BIN2                 27
+#define LEFT_MOTOR_DIR            1
+#define RIGHT_MOTOR_DIR           1
+
+#define PIN_I2C_SDA              21
+#define PIN_I2C_SCL              22
+#define IMU_I2C_ADDR           0x6B
+#define IMU_I2C_INIT_FREQ    100000
+#define IMU_I2C_FREQ         400000
+#define YAW_SIGN              -1.0f
+#define IMU_CAL_SAMPLES         150
+#define IMU_CAL_DISCARD          35
+#define IMU_CAL_SETTLE_MS       150
+#define IMU_GYRO_SENS_DPS    0.035f
+#define IMU_GYRO_DEADBAND_DPS 0.45f
+#define IMU_MAX_DT_S          0.15f
+
+#define PIN_ENC_L_A              39
+#define PIN_ENC_L_B              36
+#define PIN_ENC_R_A              34
+#define PIN_ENC_R_B              35
+#define ENC_L_DIR                -1
+#define ENC_R_DIR                -1
+#define WHEEL_DIAMETER_MM     30.0f
+#define GEAR_RATIO            30.0f
+#define ENCODER_CPR            7.0f
+#define TICKS_PER_MM          ((ENCODER_CPR * 4.0f * GEAR_RATIO) / (PI * WHEEL_DIAMETER_MM))
+
+#define IR_SENSOR_COUNT           8
+#define QTRX_TIMEOUT_US        2500
+#define QTRX_FAST_TIMEOUT_US    750
+#define QTRX_CHARGE_US           10
+#define IR_MIN_CAL_SPREAD_US    100
+#define IR_NORM_MIN_SPREAD_US    50
+static constexpr uint8_t IR_PINS[IR_SENSOR_COUNT] = { 23, 13, 19, 18, 17, 16, 4, 15 };
+
+#define CTRL_MAX_SAMPLES        120
+#define CTRL_DEFAULT_TURN_SPEED  60
+#define CTRL_SENSOR_ALIGN_SPEED  65
+#define CTRL_MIN_TURN_PWM        35
+#define CTRL_ANGLE_TOL_DEG     1.5f
+#define IR_USE_RAW_THRESHOLD      0
+#define IR_RAW_WHITE_THRESHOLD  450
+#define CTRL_WHITE_THRESHOLD    430
+#define CTRL_BLACK_THRESHOLD    480
+#define CTRL_LINE_CENTER_TOL 300.0f
+#define CTRL_MAX_LOCK_SEARCH_DEG 40.0f
+#define CTRL_DETECT_SAMPLES      10
+#define CTRL_TAKEOVER_SAMPLES    10
+#define CTRL_TICK_MS             30
+#define CTRL_TURN_KP           2.4f
+#define CTRL_TURN_KD          0.14f
+#define CTRL_TURN_TIMEOUT_MS   4500
+#define CTRL_LOCK_MIN_TIMEOUT_MS 600
+#define CTRL_TURN90_SEARCH_DEG  16.0f
+#define CTRL_TURN90_CONFIRM        2
+#define CTRL_TURN90_MIN_WHITE      3
+#define CTRL_TURN90_MAX_WHITE      5
+
+#define JUNC_OUTER_WEIGHT     0.75f
+#define JUNC_INNER_WEIGHT     0.25f
+#define JUNC_CONF_THRESHOLD  650.0f
+#define JUNC_WING_MIN_WHITE       2
+#define CTRL_MAX_JUNC_WIN        60
+#define JUNC_WINDOW_SAMPLES      20
+#define JUNC_TRIGGER_HITS         2
+#define JUNC_MID_MIN_WHITE        3
+#define JUNC_CRAWL_LR_MM       25.0f
+
+#define DR_MAX_J                 64
+#define DR_MAX_STEPS            128
+#define DR_ROUTE_STR            512
+#define DR_REPLAY_DIST_TOL_MM  80.0f
+#define DR_LOG_N                 12
+#define DR_LOG_W                 64
+#define DR_TICK_MS               40
+
+#define DR_DEFAULT_KP        0.024f
+#define DR_DEFAULT_KI          0.0f
+#define DR_DEFAULT_KD         0.25f
+#define DR_DEFAULT_BASE_SPEED   100
+#define DR_DEFAULT_CREEP_SPEED   70
+#define DR_DEFAULT_TURN_SPEED    60
+#define DR_DEFAULT_CAL_TURN_SPEED 40
+#define DR_DEFAULT_MAX_PWM      200
+#define DR_DEFAULT_DECIDE_MM 100.0f
+#define DR_DEFAULT_MOVE_MM   150.0f
+#define DR_DEFAULT_TURN_START_DEG   80.0f
+#define DR_DEFAULT_UTURN_START_DEG 160.0f
+#define DR_DEFAULT_END_BOX_MM 150.0f
+#define DR_DEFAULT_DEAD_END_MM 12.0f
+#define DR_DEAD_END_CHECK_MM  100.0f
+#define DR_DEAD_END_TIMEOUT_MS 2500
+#define DR_DEFAULT_BLANK_MM    45.0f
+#define DR_DEFAULT_YAW_KP       4.0f
+#define DR_DEFAULT_MATCH_TOL_MM 90.0f
+#define DR_DEFAULT_RUN_SPEED    120
+#define DR_DEFAULT_RUN_CREEP     80
+#define DR_DEFAULT_FOLLOW_SAMPLES   10
+#define DR_DEFAULT_TAKEOVER_SAMPLES 10
+#define DR_DEFAULT_JUNC_SAMPLES     10
+#define DR_DEFAULT_CAL_SAMPLES       9
+#define DR_DEFAULT_WIN_SAMPLES      20
+#define DR_DEFAULT_IR_TIMEOUT_US   QTRX_FAST_TIMEOUT_US
+
+#define DR_CAL_SWIPE_DEG      45.0f
+#define DR_CAL_SWIPE_COUNT        2
+#define DR_CAL_TOL_DEG         2.0f
+#define DR_CAL_TAPER_SPAN_DEG 10.0f
+#define DR_CAL_TIMEOUT_MS         0
+#define DR_CAL_MIN_SPREAD_US    200
+#define DR_CAL_MAX_SAMPLES     2048
+#define DR_CAL_TRIM_PCT           5
+#define DR_END_BOX_GT_WHITE       6
+#define DR_END_BOX_MISS_TOL       4
+#define DR_SOFT_START_MS        120
+#define DR_SOFT_START_MIN_PWM    45
+#define DR_YAW_HOLD_KI         1.5f
+#define DR_STALL_TIMEOUT_MS    1200
+#define DR_STALL_MIN_MM        5.0f
+#define DR_CRAWL_TIMEOUT_MS    6000
+#define DR_MAX_SEG_MM        6000.0f
+
+============================================================
+FILE: control/control.h
+============================================================
+#pragma once
+#include <Arduino.h>
+#include <math.h>
+
+#if __has_include("../config.h")
+  #include "../config.h"
+#elif __has_include("config.h")
+  #include "config.h"
+#else
+  #error "config.h not found! Place config.h in the project root or sketch folder."
+#endif
+
+#if __has_include("../imu/imu.h")
+  #include "../imu/imu.h"
+#else
+  #include "imu.h"
+#endif
+#if __has_include("../motor/motor.h")
+  #include "../motor/motor.h"
+#else
+  #include "motor.h"
+#endif
+#if __has_include("../sensors/sensors.h")
+  #include "../sensors/sensors.h"
+#elif __has_include("../sensors/sensor.h")
+  #include "../sensors/sensor.h"
+#else
+  #include "sensors.h"
+#endif
+
+enum TurnSide : int8_t { TURN_LEFT = -1, TURN_RIGHT = 1 };
+enum SensorColor : uint8_t { COLOR_BLACK = 0, COLOR_WHITE = 1 };
+
+struct LineRead {
+    SensorColor color[IR_SENSOR_COUNT]  = {};
+    uint16_t    avgVal[IR_SENSOR_COUNT] = {};
+    uint8_t     whiteMask   = 0;
+    uint8_t     whiteCount  = 0;
+    uint8_t     blackCount  = 0;
+    float       lineErr     = 0.0f;
+    bool        hasWhite    = false;
+
+    uint16_t    juncAvg[IR_SENSOR_COUNT] = {};
+    uint8_t     juncWhiteMask = 0;
+    bool        juncReady     = false;
+    float       juncConfL     = 0.0f;
+    float       juncConfR     = 0.0f;
+    bool        juncL         = false;
+    bool        juncR         = false;
+};
+
+class Control {
+public:
+    static constexpr uint8_t MAX_SAMPLES = CTRL_MAX_SAMPLES;
+
+    int      defaultTurnSpeed  = CTRL_DEFAULT_TURN_SPEED;
+    int      sensorAlignSpeed  = CTRL_SENSOR_ALIGN_SPEED;
+    int      minTurnPwm        = CTRL_MIN_TURN_PWM;
+    float    angleTolDeg       = CTRL_ANGLE_TOL_DEG;
+    bool     useRawThreshold   = (IR_USE_RAW_THRESHOLD != 0);
+    uint16_t rawWhiteThreshold = IR_RAW_WHITE_THRESHOLD;
+    uint16_t whiteThreshold    = CTRL_WHITE_THRESHOLD;
+    uint16_t blackThreshold    = CTRL_BLACK_THRESHOLD;
+    float    lineCenterTol     = CTRL_LINE_CENTER_TOL;
+    float    maxLockSearchDeg  = CTRL_MAX_LOCK_SEARCH_DEG;
+    uint8_t  detectSamples     = CTRL_DETECT_SAMPLES;
+    uint8_t  takeoverSamples   = CTRL_TAKEOVER_SAMPLES;
+
+    float    juncOuterWeight   = JUNC_OUTER_WEIGHT;
+    float    juncInnerWeight   = JUNC_INNER_WEIGHT;
+    float    juncConfThreshold = JUNC_CONF_THRESHOLD;
+    uint8_t  juncWindowSamples = JUNC_WINDOW_SAMPLES;
+
+    LineRead lastLine;
+    void   (*tick)()  = nullptr;
+    uint32_t tickMs   = CTRL_TICK_MS;
+    volatile bool abort = false;
+
+    Control() = default;
+    Control(IMU& i, Motors& m, Sensors& s) { begin(i, m, s); }
+    void begin(IMU& i, Motors& m, Sensors& s) { _imu = &i; _motors = &m; _sensors = &s; }
+    void setJuncWindowSamples(uint8_t w) {
+        w = constrain(w, (uint8_t)1, (uint8_t)CTRL_MAX_JUNC_WIN);
+        if (w != juncWindowSamples) {
+            juncWindowSamples = w;
+            resetJuncWindow();
+        }
+    }
+    void resetMedianFilter() {
+        _medFill = 0; _medIdx = 0;
+    }
+    void resetJuncWindow() {
+        _winIdx = 0; _winCount = 0;
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) _winSum[i] = 0;
+        resetMedianFilter();
+    }
+    void resetHysteresis() { _prevMask = 0; resetJuncWindow(); }
+
+    uint8_t getWinCount() const { return _winCount; }
+
+    uint8_t snapshotWindow(float outTimeMs[CTRL_MAX_JUNC_WIN],
+                           uint16_t outVal[CTRL_MAX_JUNC_WIN][IR_SENSOR_COUNT],
+                           uint32_t &outTotalUs) const {
+        uint8_t cnt = _winCount;
+        uint8_t cap = constrain(juncWindowSamples, (uint8_t)1, (uint8_t)CTRL_MAX_JUNC_WIN);
+        if (cnt > cap) cnt = cap;
+        if (cnt == 0) { outTotalUs = 0; return 0; }
+
+        uint8_t start = (_winIdx + cap - cnt) % cap;
+        uint32_t t0 = _winUs[start];
+        uint32_t tLast = t0;
+        for (uint8_t k = 0; k < cnt; k++) {
+            uint8_t slot = (uint8_t)((start + k) % cap);
+            uint32_t ts  = _winUs[slot];
+            outTimeMs[k] = (float)(ts - t0) / 1000.0f;
+            for (uint8_t ch = 0; ch < IR_SENSOR_COUNT; ch++) outVal[k][ch] = _win[slot][ch];
+            tLast = ts;
+        }
+        outTotalUs = tLast - t0;
+        return cnt;
+    }
+
+    LineRead detectLine(uint8_t samples = 0, bool evalJunc = true) {
+        LineRead res;
+        if (!_sensors) { res.blackCount = IR_SENSOR_COUNT; return res; }
+
+        uint8_t n = (samples == 0) ? detectSamples : samples;
+        if (n < 1) n = 1;
+        if (n > MAX_SAMPLES) n = MAX_SAMPLES;
+
+        uint16_t sampleBuf[IR_SENSOR_COUNT];
+        uint8_t collected = 0;
+
+        for (uint8_t s = 0; s < n; s++) {
+            if (_imu && _imu->found) _imu->update(!evalJunc);
+            if (useRawThreshold) _sensors->readRaw(sampleBuf);
+            else                 _sensors->readCalibrated(sampleBuf);
+
+            uint16_t capVal = useRawThreshold ? (uint16_t)QTRX_TIMEOUT_US : (uint16_t)1000;
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                uint16_t rawV = min(sampleBuf[i], capVal);
+                uint16_t v    = filterMedian3(i, rawV);
+                _sbuf[i][collected] = v;
+                pushWinSample(i, v);
+            }
+            advanceMedian();
+            advanceWin(micros());
+            collected++;
+            if (n >= 16 && (s & 7) == 7) {
+                pump();
+                yield();
+            }
+            if (abort) break;
+        }
+
+        if (collected == 0) { res.blackCount = IR_SENSOR_COUNT; return res; }
+
+        uint8_t trim = 0;
+        if (collected >= 10)     trim = collected / 10;
+        else if (collected >= 3) trim = 1;
+        uint8_t kept = collected - (uint8_t)(2 * trim);
+
+        uint32_t wSum = 0, tSum = 0;
+        uint16_t wT = whiteThreshold, bT = max(blackThreshold, (uint16_t)(wT + 1));
+        uint16_t rT = rawWhiteThreshold;
+        uint16_t rawWeightCeil = (uint16_t)(rT + 100);
+
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            uint16_t avg;
+            if (trim > 0) {
+                insertionSort(_sbuf[i], collected);
+                uint32_t sum = 0;
+                for (uint8_t k = trim; k < collected - trim; k++) sum += _sbuf[i][k];
+                avg = (uint16_t)(sum / kept);
+            } else {
+                uint32_t sum = 0;
+                for (uint8_t k = 0; k < collected; k++) sum += _sbuf[i][k];
+                avg = (uint16_t)(sum / collected);
+            }
+            res.avgVal[i] = avg;
+
+            bool white;
+            if (useRawThreshold) {
+                white = (avg <= rT);
+            } else {
+                if      (avg <= wT) white = true;
+                else if (avg >= bT) white = false;
+                else                white = (_prevMask >> i) & 1;
+            }
+
+            if (white) {
+                res.color[i] = COLOR_WHITE;
+                res.whiteMask |= (1U << i);
+                res.whiteCount++;
+                uint16_t w;
+                if (useRawThreshold) {
+                    w = (avg < rawWeightCeil) ? (uint16_t)(rawWeightCeil - avg) : 1;
+                } else {
+                    w = (avg < 1000) ? (uint16_t)(1000 - avg) : 1;
+                }
+                wSum += (uint32_t)i * 1000UL * w;
+                tSum += w;
+            } else {
+                res.color[i] = COLOR_BLACK;
+                res.blackCount++;
+            }
+        }
+        _prevMask    = res.whiteMask;
+        res.hasWhite = (res.whiteCount > 0);
+        if (tSum > 0) res.lineErr = (float)(wSum / tSum) - 3500.0f;
+
+        static_assert(IR_SENSOR_COUNT >= 4, "Need at least 4 IR sensors for junction confidence");
+        auto rawToWhiteness = [&](uint16_t v) -> float {
+            if (!useRawThreshold) return 1000.0f - (float)v;
+            float ref = min(max((float)rT * 2.85f, 1.0f), (float)QTRX_TIMEOUT_US);
+            float f = (ref - (float)v) / ref;
+            return constrain(f * 1000.0f, 0.0f, 1000.0f);
+        };
+        if (evalJunc) {
+
+            uint8_t cap = constrain(juncWindowSamples, (uint8_t)1, (uint8_t)CTRL_MAX_JUNC_WIN);
+            uint8_t wc  = (_winCount > 0) ? _winCount : 1;
+            uint8_t wTrim = 0;
+            if (wc >= 10)     wTrim = wc / 10;
+            else if (wc >= 3) wTrim = 1;
+            uint8_t wKept = wc - (uint8_t)(2 * wTrim);
+
+            res.juncReady = (_winCount >= cap);
+            res.juncWhiteMask = 0;
+            uint16_t winTmp[CTRL_MAX_JUNC_WIN];
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                uint16_t ja;
+                if (wTrim > 0) {
+                    for (uint8_t k = 0; k < wc; k++) winTmp[k] = _win[k][i];
+                    insertionSort(winTmp, wc);
+                    uint32_t sum = 0;
+                    for (uint8_t k = wTrim; k < wc - wTrim; k++) sum += winTmp[k];
+                    ja = (uint16_t)(sum / wKept);
+                } else {
+                    ja = (uint16_t)(_winSum[i] / wc);
+                }
+                res.juncAvg[i] = ja;
+                bool jw = useRawThreshold ? (ja <= rT) : (ja < bT);
+                if (jw) res.juncWhiteMask |= (uint8_t)(1U << i);
+            }
+
+            static constexpr uint8_t LEFT3_MASK  = 0x07;
+            static constexpr uint8_t RIGHT3_MASK = (uint8_t)(0x07U << (IR_SENSOR_COUNT - 3));
+            uint8_t wingCntL = (uint8_t)__builtin_popcount(res.juncWhiteMask & LEFT3_MASK);
+            uint8_t wingCntR = (uint8_t)__builtin_popcount(res.juncWhiteMask & RIGHT3_MASK);
+
+            float wS0 = rawToWhiteness(res.juncAvg[0]);
+            float wS1 = rawToWhiteness(res.juncAvg[1]);
+            float wS6 = rawToWhiteness(res.juncAvg[IR_SENSOR_COUNT - 2]);
+            float wS7 = rawToWhiteness(res.juncAvg[IR_SENSOR_COUNT - 1]);
+
+            res.juncConfL = juncOuterWeight * wS0 + juncInnerWeight * wS1;
+            res.juncConfR = juncOuterWeight * wS7 + juncInnerWeight * wS6;
+            res.juncL     = res.juncReady && ((res.juncWhiteMask & 0x01) != 0) &&
+                            (wingCntL >= JUNC_WING_MIN_WHITE) && (res.juncConfL >= juncConfThreshold);
+            res.juncR     = res.juncReady && ((res.juncWhiteMask & (1U << (IR_SENSOR_COUNT - 1))) != 0) &&
+                            (wingCntR >= JUNC_WING_MIN_WHITE) && (res.juncConfR >= juncConfThreshold);
+        }
+
+        lastLine = res;
+        return res;
+    }
+
+    bool turnIMU(TurnSide side, float degrees, int turnSpeed = -1, uint32_t timeoutMs = CTRL_TURN_TIMEOUT_MS) {
+        if (!_imu || !_motors || !_imu->found || degrees <= 0.0f) {
+            if (_motors && !abort) _motors->brake();
+            return false;
+        }
+        int   maxPwm    = constrain((turnSpeed > 0) ? turnSpeed : defaultTurnSpeed, 30, 255);
+        int   baseFloor = min(minTurnPwm, maxPwm);
+        float targetYaw = (float)side * fabsf(degrees);
+
+        _imu->zeroYaw();
+        _imu->update(true);
+
+        uint32_t t0 = millis(), movingMs = t0, settleMs = 0;
+        while (millis() - t0 < timeoutMs) {
+            _imu->update(true);
+            pump();
+            if (abort) { _motors->brake(); return false; }
+            float err = targetYaw - _imu->yawDeg;
+            float gz  = _imu->gyroZ;
+
+            if (fabsf(err) <= angleTolDeg && fabsf(gz) < 16.0f) {
+                if (!abort) _motors->brake();
+                if (settleMs == 0) settleMs = millis();
+                if (millis() - settleMs >= 15) return true;
+                delayMicroseconds(250); yield();
+                continue;
+            }
+            settleMs = 0;
+
+            if (fabsf(gz) > 15.0f) movingMs = millis();
+            int stallBoost = min((int)((millis() - movingMs) / 15), 35);
+            float cmd = err * CTRL_TURN_KP - gz * CTRL_TURN_KD;
+            int pwm = constrain((int)roundf(cmd), -maxPwm, maxPwm);
+            int floorPwm = min(baseFloor + stallBoost, maxPwm);
+            if (abs(pwm) < floorPwm) pwm = (err > 0.0f) ? floorPwm : -floorPwm;
+
+            if (abort) { _motors->brake(); return false; }
+            _motors->setMotors(pwm, -pwm);
+            delayMicroseconds(250); yield();
+        }
+        _motors->brake();
+        return false;
+    }
+
+    bool turnRight(float d = 90.0f, int sp = -1)  { return turnIMU(TURN_RIGHT, d, sp); }
+    bool turnLeft(float d = 90.0f, int sp = -1)   { return turnIMU(TURN_LEFT,  d, sp); }
+    bool turn180Right(int sp = -1)                { return turnIMU(TURN_RIGHT, 180.0f, sp); }
+    bool turn180Left(int sp = -1)                 { return turnIMU(TURN_LEFT,  180.0f, sp); }
+
+    bool isValidTurn90Line(const LineRead &lr) const {
+        if (lr.whiteCount < CTRL_TURN90_MIN_WHITE || lr.whiteCount > CTRL_TURN90_MAX_WHITE) return false;
+        if ((lr.whiteMask & (lr.whiteMask << 1)) == 0) return false;
+        if ((lr.whiteMask & 0x3C) == 0) return false;
+        return true;
+    }
+
+    bool confirmTurn90Line(uint8_t checks = CTRL_TURN90_CONFIRM) {
+        if (!_sensors) return false;
+        if (checks < 1) checks = 1;
+        resetMedianFilter();
+        for (uint8_t k = 0; k < checks; k++) {
+            if (_imu && _imu->found) _imu->update(true);
+            LineRead lr = detectLine(takeoverSamples, false);
+            pump();
+            if (abort) return false;
+            if (!isValidTurn90Line(lr)) return false;
+        }
+        return true;
+    }
+
+    bool turn90ToLine(TurnSide side, float sensorStartDeg, int turnSpeed = -1,
+                      uint32_t timeoutMs = CTRL_TURN_TIMEOUT_MS) {
+        if (!_imu || !_motors || !_sensors || !_imu->found) {
+            if (_motors && !abort) _motors->brake();
+            return false;
+        }
+        sensorStartDeg = constrain(sensorStartDeg, 0.0f, 88.0f);
+        int   maxPwm    = constrain((turnSpeed > 0) ? turnSpeed : defaultTurnSpeed, 30, 255);
+        int   baseFloor = min(minTurnPwm, maxPwm);
+        int   dir       = (side == TURN_RIGHT) ? 1 : -1;
+        float targetYaw = (float)dir * 90.0f;
+
+        resetMedianFilter();
+        _imu->zeroYaw();
+        _imu->update(true);
+
+        static constexpr uint8_t CENTER4_MASK = 0x3C;
+        float    gapCheckDeg = min(20.0f, sensorStartDeg);
+        uint8_t  gapCnt = 0;
+        bool     gapSeen = false, caughtEarly = false;
+        uint32_t t0 = millis(), movingMs = t0;
+
+        while (millis() - t0 < timeoutMs) {
+            _imu->update(true);
+            pump();
+            if (abort) { _motors->brake(); return false; }
+            float turned = _imu->yawDeg * (float)dir;
+            float remErr = targetYaw - _imu->yawDeg;
+
+            if (turned >= gapCheckDeg) {
+                LineRead lr = detectLine(turned >= sensorStartDeg ? takeoverSamples : 1, false);
+                if (abort) { _motors->brake(); return false; }
+                bool centerWhite = ((lr.whiteMask & CENTER4_MASK) != 0);
+                if (!centerWhite) {
+                    if (gapCnt < 255) gapCnt++;
+                    if (gapCnt >= 2) gapSeen = true;
+                } else {
+                    gapCnt = 0;
+                    if (gapSeen && turned >= sensorStartDeg && isValidTurn90Line(lr)) {
+                        caughtEarly = true;
+                        break;
+                    }
+                }
+            }
+
+            if (turned >= 90.0f - angleTolDeg) break;
+
+            if (fabsf(_imu->gyroZ) > 15.0f) movingMs = millis();
+            int stallBoost = min((int)((millis() - movingMs) / 20), 30);
+            int floorPwm   = min(baseFloor + stallBoost, maxPwm);
+
+            float cmd = remErr * CTRL_TURN_KP - _imu->gyroZ * CTRL_TURN_KD;
+            int mag = constrain((int)roundf(cmd * (float)dir), floorPwm, maxPwm);
+            int pwm = dir * mag;
+            if (abort) { _motors->brake(); return false; }
+            _motors->setMotors(pwm, -pwm);
+            delayMicroseconds(250); yield();
+        }
+
+        if (abort) { _motors->brake(); return false; }
+        _motors->brake();
+        uint32_t settleT0 = millis();
+        while (millis() - settleT0 < 15) {
+            _imu->update(true);
+            delayMicroseconds(250);
+        }
+        if (abort) return false;
+
+        if (caughtEarly || (_imu->yawDeg * (float)dir) >= 90.0f - angleTolDeg - 4.0f) {
+            if (confirmTurn90Line()) return true;
+            if (abort) return false;
+        }
+
+        float    searchStartYaw = _imu->yawDeg;
+        int      searchDir      = dir;
+        bool     reversed       = false;
+        float    fwdSpan        = CTRL_TURN90_SEARCH_DEG;
+        float    revSpan        = CTRL_TURN90_SEARCH_DEG * 2.0f;
+        int      searchBasePwm  = min(max(minTurnPwm, 45), maxPwm);
+        uint32_t wingCatchMs    = 0;
+        bool     wingNudgeDone  = false;
+        uint32_t remMs          = max((uint32_t)CTRL_LOCK_MIN_TIMEOUT_MS, remaining(t0, timeoutMs));
+        uint32_t st0            = millis();
+        uint32_t sMovingMs      = st0;
+
+        while (millis() - st0 < remMs) {
+            _imu->update(true);
+            LineRead lr = detectLine(takeoverSamples, false);
+            pump();
+            if (abort) { _motors->brake(); return false; }
+
+            if (fabsf(_imu->gyroZ) > 12.0f) sMovingMs = millis();
+            int sBoost = min((int)((millis() - sMovingMs) / 15), 30);
+            int sPwm   = min(searchBasePwm + sBoost, maxPwm);
+
+            if (isValidTurn90Line(lr)) {
+                _motors->brake();
+                uint32_t s2 = millis();
+                while (millis() - s2 < 15) { _imu->update(true); delayMicroseconds(250); }
+                if (abort) return false;
+                if (confirmTurn90Line()) return true;
+                wingCatchMs   = 0;
+                wingNudgeDone = true;
+                sMovingMs     = millis();
+
+            }
+            if (!wingNudgeDone && lr.hasWhite && lr.whiteCount <= CTRL_TURN90_MAX_WHITE) {
+
+                if (wingCatchMs == 0) wingCatchMs = millis();
+                if (millis() - wingCatchMs < 140) {
+                    int nudgeDir = (lr.lineErr >= 0.0f) ? 1 : -1;
+                    _motors->setMotors(nudgeDir * sPwm, -nudgeDir * sPwm);
+                    delayMicroseconds(250); yield();
+                    continue;
+                }
+                wingNudgeDone = true;
+            } else if (!lr.hasWhite) {
+                wingCatchMs   = 0;
+            }
+
+            float delta = (_imu->yawDeg - searchStartYaw) * (float)searchDir;
+            if (!reversed && delta >= fwdSpan) {
+                _motors->brake();
+                searchDir      = -searchDir;
+                searchStartYaw = _imu->yawDeg;
+                reversed       = true;
+                wingCatchMs    = 0;
+                wingNudgeDone  = false;
+                sMovingMs      = millis();
+                continue;
+            }
+            if (reversed && delta >= revSpan) {
+                _motors->brake();
+                break;
+            }
+            if (abort) { _motors->brake(); return false; }
+            _motors->setMotors(searchDir * sPwm, -searchDir * sPwm);
+            delayMicroseconds(250); yield();
+        }
+
+        _motors->brake();
+        uint32_t finT0 = millis();
+        while (millis() - finT0 < 15) { _imu->update(true); delayMicroseconds(250); }
+        return false;
+    }
+
+    bool revertTurnToLine(float turnedDeg, bool lockOriginalLine, int turnSpeed = -1,
+                          uint32_t timeoutMs = CTRL_TURN_TIMEOUT_MS) {
+        if (!_imu || !_motors || !_sensors || !_imu->found) {
+            if (_motors && !abort) _motors->brake();
+            return false;
+        }
+        float absDeg = fabsf(turnedDeg);
+        if (absDeg <= 2.0f) {
+            _motors->brake();
+            return true;
+        }
+
+        TurnSide revSide   = (turnedDeg > 0.0f) ? TURN_LEFT : TURN_RIGHT;
+        int      dir       = (revSide == TURN_RIGHT) ? 1 : -1;
+        int      maxPwm    = constrain((turnSpeed > 0) ? turnSpeed : defaultTurnSpeed, 30, 255);
+        int      baseFloor = min(minTurnPwm, maxPwm);
+
+        if (!lockOriginalLine) {
+            return turnIMU(revSide, absDeg, maxPwm, timeoutMs);
+        }
+
+        float targetYaw  = (float)dir * absDeg;
+        float catchStart = max(0.0f, absDeg - 15.0f);
+        resetMedianFilter();
+        _imu->zeroYaw();
+        _imu->update(true);
+
+        uint32_t t0 = millis(), movingMs = t0;
+        bool locked = false;
+
+        while (millis() - t0 < timeoutMs) {
+            _imu->update(true);
+            pump();
+            if (abort) { _motors->brake(); return false; }
+            float turned = _imu->yawDeg * (float)dir;
+            float remErr = targetYaw - _imu->yawDeg;
+
+            if (turned >= catchStart) {
+                LineRead lr = detectLine(takeoverSamples, false);
+                if (abort) { _motors->brake(); return false; }
+                if (isValidTurn90Line(lr) && ((lr.whiteMask & 0x18) != 0) && fabsf(lr.lineErr) <= 600.0f) {
+                    locked = true;
+                    break;
+                }
+            }
+            if (turned >= absDeg - angleTolDeg) break;
+
+            if (fabsf(_imu->gyroZ) > 15.0f) movingMs = millis();
+            int stallBoost = min((int)((millis() - movingMs) / 20), 30);
+            int floorPwm   = min(baseFloor + stallBoost, maxPwm);
+
+            float cmd = remErr * CTRL_TURN_KP - _imu->gyroZ * CTRL_TURN_KD;
+            int mag = constrain((int)roundf(cmd * (float)dir), floorPwm, maxPwm);
+            int pwm = dir * mag;
+            if (abort) { _motors->brake(); return false; }
+            _motors->setMotors(pwm, -pwm);
+            delayMicroseconds(250); yield();
+        }
+
+        _motors->brake();
+        if (abort) return false;
+        uint32_t settleT0 = millis();
+        while (millis() - settleT0 < 15) { _imu->update(true); delayMicroseconds(250); }
+        if (locked) return true;
+
+        float    zeroYawRef = _imu->yawDeg;
+        int      sDir       = dir;
+        bool     rev2       = false;
+        float    span1      = 12.0f, span2 = 24.0f;
+        int      revBasePwm = min(max(minTurnPwm, 45), maxPwm);
+        uint32_t st0        = millis();
+        uint32_t rMovingMs  = st0;
+
+        while (millis() - st0 < 700) {
+            _imu->update(true);
+            LineRead lr = detectLine(takeoverSamples, false);
+            pump();
+            if (abort) { _motors->brake(); return false; }
+            if (fabsf(_imu->gyroZ) > 12.0f) rMovingMs = millis();
+            int rBoost = min((int)((millis() - rMovingMs) / 15), 30);
+            int rPwm   = min(revBasePwm + rBoost, maxPwm);
+
+            if (isValidTurn90Line(lr) && ((lr.whiteMask & 0x18) != 0) && fabsf(lr.lineErr) <= 700.0f) {
+                _motors->brake();
+                return true;
+            }
+            float delta = (_imu->yawDeg - zeroYawRef) * (float)sDir;
+            if (!rev2 && delta >= span1) {
+                _motors->brake();
+                sDir       = -sDir;
+                zeroYawRef = _imu->yawDeg;
+                rev2       = true;
+                rMovingMs  = millis();
+                continue;
+            }
+            if (rev2 && delta >= span2) {
+                _motors->brake();
+                break;
+            }
+            _motors->setMotors(sDir * rPwm, -sDir * rPwm);
+            delayMicroseconds(250); yield();
+        }
+
+        float residual = _imu->yawDeg - targetYaw;
+        if (fabsf(residual) > 2.5f && !abort) {
+            TurnSide fixSide = (residual > 0.0f) ? TURN_LEFT : TURN_RIGHT;
+            turnIMU(fixSide, fabsf(residual), maxPwm, 1000);
+        }
+        _motors->brake();
+        return !abort;
+    }
+
+    bool turnToLine(TurnSide side, float turnDeg, float sensorStartDeg,
+                    int turnSpeed = -1, uint32_t timeoutMs = CTRL_TURN_TIMEOUT_MS,
+                    bool centerInPlace = false) {
+        if (!_imu || !_motors || !_sensors || !_imu->found) {
+            if (_motors && !abort) _motors->brake();
+            return false;
+        }
+        if (turnDeg <= 0.0f || sensorStartDeg < 0.0f || sensorStartDeg >= turnDeg) {
+            Serial.println("[Control] Error: need 0 <= sensorStartDeg < turnDeg");
+            if (!abort) _motors->brake();
+            return false;
+        }
+
+        int   maxPwm    = constrain((turnSpeed > 0) ? turnSpeed : defaultTurnSpeed, 30, 255);
+        int   baseFloor = min(minTurnPwm, maxPwm);
+        int   dir       = (side == TURN_RIGHT) ? 1 : -1;
+        float targetYaw = (float)dir * turnDeg;
+
+        _imu->zeroYaw();
+        _imu->update(true);
+
+        uint8_t  gapCnt = 0;
+        bool     gapSeen = false, newLine = false;
+        uint32_t t0 = millis(), movingMs = t0;
+
+        while (millis() - t0 < timeoutMs) {
+            _imu->update(true);
+            pump();
+            if (abort) { _motors->brake(); return false; }
+            float turned = fabsf(_imu->yawDeg);
+            float remErr = targetYaw - _imu->yawDeg;
+
+            if (turned >= sensorStartDeg) {
+                LineRead lr = detectLine(takeoverSamples, false);
+                if (abort) { _motors->brake(); return false; }
+                if (!lr.hasWhite) {
+                    if (gapCnt < 255) gapCnt++;
+                    if (gapCnt >= 2) gapSeen = true;
+                } else {
+                    gapCnt = 0;
+                    if (gapSeen) { newLine = true; break; }
+                }
+            }
+
+            if (turned >= turnDeg - angleTolDeg) {
+                if (!abort) _motors->brake();
+                if (abort) return false;
+                if (centerInPlace) return lockOnWhiteLine(dir, remaining(t0, timeoutMs));
+                return acquireWhiteLine(dir, remaining(t0, timeoutMs));
+            }
+
+            if (fabsf(_imu->gyroZ) > 15.0f) movingMs = millis();
+            int stallBoost = min((int)((millis() - movingMs) / 20), 30);
+            int floorPwm   = min(baseFloor + stallBoost, maxPwm);
+
+            float cmd = remErr * CTRL_TURN_KP - _imu->gyroZ * CTRL_TURN_KD;
+            int pwm = constrain((int)roundf(cmd), -maxPwm, maxPwm);
+            if (abs(pwm) < floorPwm) pwm = dir * floorPwm;
+            if (abort) { _motors->brake(); return false; }
+            _motors->setMotors(pwm, -pwm);
+            delayMicroseconds(250); yield();
+        }
+
+        if (abort) { _motors->brake(); return false; }
+        _motors->brake();
+        if (newLine) {
+
+            if (centerInPlace) return lockOnWhiteLine(dir, remaining(t0, timeoutMs));
+            return true;
+        }
+        if (centerInPlace) return lockOnWhiteLine(dir, 800);
+        return acquireWhiteLine(dir, 800);
+    }
+
+    bool acquireWhiteLine(int fallbackDir = 1, uint32_t remTimeoutMs = 1000) {
+        if (!_motors || !_sensors) return false;
+        uint32_t t0 = millis();
+        if (remTimeoutMs < CTRL_LOCK_MIN_TIMEOUT_MS) remTimeoutMs = CTRL_LOCK_MIN_TIMEOUT_MS;
+
+        float searchStartYaw = (_imu && _imu->found) ? _imu->yawDeg : 0.0f;
+        int   floorPwm       = min(minTurnPwm, sensorAlignSpeed);
+
+        while (millis() - t0 < remTimeoutMs) {
+            if (_imu && _imu->found) _imu->update(true);
+            LineRead lr = detectLine(takeoverSamples, false);
+            pump();
+            if (abort) { _motors->brake(); return false; }
+
+            if (lr.hasWhite) {
+                _motors->brake();
+                return true;
+            }
+            if (_imu && _imu->found && fabsf(_imu->yawDeg - searchStartYaw) >= maxLockSearchDeg) {
+                _motors->brake();
+                return false;
+            }
+            if (abort) { _motors->brake(); return false; }
+            _motors->setMotors(fallbackDir * floorPwm, -fallbackDir * floorPwm);
+            delay(2); yield();
+        }
+        _motors->brake();
+        return false;
+    }
+
+    bool lockOnWhiteLine(int fallbackDir = 1, uint32_t remTimeoutMs = 1500) {
+        if (!_motors || !_sensors) return false;
+        uint32_t t0 = millis(), settleMs = 0;
+        if (remTimeoutMs < CTRL_LOCK_MIN_TIMEOUT_MS) remTimeoutMs = CTRL_LOCK_MIN_TIMEOUT_MS;
+
+        float searchStartYaw = (_imu && _imu->found) ? _imu->yawDeg : 0.0f;
+        bool  trackingBlind  = false;
+        int   floorPwm       = min(minTurnPwm, sensorAlignSpeed);
+
+        while (millis() - t0 < remTimeoutMs) {
+            if (_imu && _imu->found) _imu->update(true);
+            LineRead lr = detectLine(detectSamples, false);
+            pump();
+            if (abort) { _motors->brake(); return false; }
+
+            if (!lr.hasWhite) {
+                if (_imu && _imu->found) {
+                    if (!trackingBlind) { searchStartYaw = _imu->yawDeg; trackingBlind = true; }
+                    if (fabsf(_imu->yawDeg - searchStartYaw) >= maxLockSearchDeg) {
+                        _motors->brake();
+                        return false;
+                    }
+                }
+                if (abort) { _motors->brake(); return false; }
+                _motors->setMotors(fallbackDir * floorPwm, -fallbackDir * floorPwm);
+                settleMs = 0;
+                delay(2); yield();
+                continue;
+            }
+            trackingBlind = false;
+
+            if (fabsf(lr.lineErr) <= lineCenterTol) {
+                if (!abort) _motors->brake();
+                if (settleMs == 0) settleMs = millis();
+                if (millis() - settleMs >= 50) return true;
+                delay(2); yield();
+                continue;
+            }
+            settleMs = 0;
+
+            int p = constrain((int)(fabsf(lr.lineErr) * 0.025f), floorPwm, sensorAlignSpeed);
+            int signedP = (lr.lineErr > 0.0f) ? p : -p;
+            if (abort) { _motors->brake(); return false; }
+            _motors->setMotors(signedP, -signedP);
+            delay(2); yield();
+        }
+        _motors->brake();
+        return false;
+    }
+
+private:
+    IMU*     _imu     = nullptr;
+    Motors*  _motors  = nullptr;
+    Sensors* _sensors = nullptr;
+    uint8_t  _prevMask = 0;
+    uint32_t _lastTickMs = 0;
+    uint16_t _sbuf[IR_SENSOR_COUNT][MAX_SAMPLES] = {};
+    uint16_t _win[CTRL_MAX_JUNC_WIN][IR_SENSOR_COUNT] = {};
+    uint32_t _winUs[CTRL_MAX_JUNC_WIN] = {};
+    uint32_t _winSum[IR_SENSOR_COUNT] = {};
+    uint8_t  _winIdx   = 0;
+    uint8_t  _winCount = 0;
+    uint16_t _medBuf[3][IR_SENSOR_COUNT] = {};
+    uint8_t  _medFill  = 0;
+    uint8_t  _medIdx   = 0;
+
+    static uint16_t med3(uint16_t x, uint16_t y, uint16_t z) {
+        if (x > y) { uint16_t t = x; x = y; y = t; }
+        if (y > z) { uint16_t t = y; y = z; z = t; }
+        if (x > y) { uint16_t t = x; x = y; y = t; }
+        return y;
+    }
+    uint16_t filterMedian3(uint8_t ch, uint16_t val) {
+        _medBuf[_medIdx][ch] = val;
+        if (_medFill < 2) return val;
+        uint8_t p1 = (uint8_t)((_medIdx + 2) % 3);
+        uint8_t p2 = (uint8_t)((_medIdx + 1) % 3);
+        return med3(_medBuf[_medIdx][ch], _medBuf[p1][ch], _medBuf[p2][ch]);
+    }
+    void advanceMedian() {
+        _medIdx = (uint8_t)((_medIdx + 1) % 3);
+        if (_medFill < 2) _medFill++;
+    }
+
+    void pushWinSample(uint8_t ch, uint16_t val) {
+        uint8_t cap = constrain(juncWindowSamples, (uint8_t)1, (uint8_t)CTRL_MAX_JUNC_WIN);
+        if (_winCount >= cap) _winSum[ch] -= _win[_winIdx][ch];
+        _win[_winIdx][ch] = val;
+        _winSum[ch] += val;
+    }
+    void advanceWin(uint32_t tsUs) {
+        uint8_t cap = constrain(juncWindowSamples, (uint8_t)1, (uint8_t)CTRL_MAX_JUNC_WIN);
+        _winUs[_winIdx] = tsUs;
+        _winIdx = (uint8_t)((_winIdx + 1) % cap);
+        if (_winCount < cap) _winCount++;
+    }
+
+    static void insertionSort(uint16_t* a, uint8_t n) {
+        for (uint8_t i = 1; i < n; i++) {
+            uint16_t key = a[i];
+            int j = i - 1;
+            while (j >= 0 && a[j] > key) {
+                a[j + 1] = a[j];
+                j--;
+            }
+            a[j + 1] = key;
+        }
+    }
+
+    void pump() {
+        if (tick && millis() - _lastTickMs >= tickMs) { _lastTickMs = millis(); tick(); }
+    }
+    static uint32_t remaining(uint32_t t0, uint32_t total) {
+        uint32_t used = millis() - t0;
+        return used >= total ? 0 : total - used;
+    }
+};
+
+============================================================
+FILE: control/control.ino
+============================================================
+#include <WiFi.h>
+#include <WebServer.h>
+#include <math.h>
+#include "control.h"
+
+#define WIFI_AP_SSID       "LMS_PROJECTX_AP"
+#define WIFI_AP_PASS       "projectx123"
+#define MANUAL_TIMEOUT_MS  400
+#define CAL_MIN_SPREAD_US  200
+
+IMU       imu;
+Motors    motors;
+Sensors   sensors;
+Control   ctrl(imu, motors, sensors);
+WebServer server(80);
+
+bool         imuReady = false;
+portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+
+enum JobType : uint8_t { JOB_NONE, JOB_TURN, JOB_CAL };
+struct JobReq   { JobType type; bool left, stick; float deg, startDeg; int pwm; };
+struct ManualCmd{ bool active; int l, r; uint32_t ms; };
+struct Snap     { float yaw; uint8_t w, b, mask; uint16_t vals[IR_SENSOR_COUNT]; char status[48]; };
+
+JobReq    pending = { JOB_NONE };
+ManualCmd man     = { false, 0, 0, 0 };
+Snap      snap    = {};
+volatile bool busy = false;
+
+void setStatus(const char *s) {
+    portENTER_CRITICAL(&mux);
+    strncpy(snap.status, s, sizeof(snap.status) - 1);
+    snap.status[sizeof(snap.status) - 1] = 0;
+    portEXIT_CRITICAL(&mux);
+}
+
+void publishSnapshot() {
+    portENTER_CRITICAL(&mux);
+    snap.yaw  = imu.yawDeg;
+    snap.w    = ctrl.lastLine.whiteCount;
+    snap.b    = ctrl.lastLine.blackCount;
+    snap.mask = ctrl.lastLine.whiteMask;
+    memcpy(snap.vals, ctrl.lastLine.avgVal, sizeof(snap.vals));
+    portEXIT_CRITICAL(&mux);
+}
+
+static inline uint16_t _median3u16(uint16_t x, uint16_t y, uint16_t z) {
+    if (x > y) { uint16_t t = x; x = y; y = t; }
+    if (y > z) { uint16_t t = y; y = z; z = t; }
+    if (x > y) { uint16_t t = x; x = y; y = t; }
+    return y;
+}
+
+void calibrateSensors360(int spinPwm = 85, uint32_t timeoutMs = 9000) {
+    if (!imuReady) { setStatus("ERR: IMU not ready for 360 cal"); return; }
+
+    for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) { sensors.calMin[i] = QTRX_TIMEOUT_US; sensors.calMax[i] = 0; }
+
+    uint16_t r[3][IR_SENSOR_COUNT];
+    imu.zeroYaw();
+    imu.update();
+    int      pwm  = constrain(spinPwm, ctrl.minTurnPwm, 220);
+    uint32_t t0   = millis();
+    bool     full = false;
+
+    setStatus("Rotating 360 deg...");
+    while (millis() - t0 < timeoutMs) {
+        imu.update();
+        if (fabsf(imu.yawDeg) >= 358.0f) { full = true; break; }
+
+        for (uint8_t k = 0; k < 3; k++) memcpy(r[k], sensors.readRaw(), sizeof(r[k]));
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            uint16_t m = _median3u16(r[0][i], r[1][i], r[2][i]);
+            sensors.raw[i] = m;
+            if (m < sensors.calMin[i]) sensors.calMin[i] = m;
+            if (m > sensors.calMax[i]) sensors.calMax[i] = m;
+        }
+        publishSnapshot();
+        motors.setMotors(pwm, -pwm);
+        delay(2);
+        yield();
+    }
+    motors.brake();
+
+    uint16_t minSpread = 65535; uint8_t worst = 0;
+    for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+        uint16_t s = sensors.calMax[i] > sensors.calMin[i] ? sensors.calMax[i] - sensors.calMin[i] : 0;
+        if (s < minSpread) { minSpread = s; worst = i; }
+    }
+    char buf[48];
+    if (!full)                           snprintf(buf, sizeof(buf), "Cal TIMEOUT (%.0f deg only)", fabsf(imu.yawDeg));
+    else if (minSpread < CAL_MIN_SPREAD_US) snprintf(buf, sizeof(buf), "CAL WEAK: S%u spread %u us", worst, minSpread);
+    else                                 snprintf(buf, sizeof(buf), "360 IR Cal OK (min spread %u)", minSpread);
+    setStatus(buf);
+}
+
+static const char INDEX_HTML[] PROGMEM = R"HTML(
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ProjectX Control & IR Dashboard</title>
+<style>
+  :root{--bg:#070b14;--card:#101728;--sub:#0b101e;--bdr:#22304d;--txt:#e6eef8;--mut:#8b9bb8;--cy:#00e5ff;--gn:#00e676;--rd:#ff3b5c;--am:#ffab00}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:var(--bg);color:var(--txt);min-height:100vh;padding:14px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px}
+  .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .hdr h2{font-size:13px;letter-spacing:.6px;color:var(--cy);text-transform:uppercase}
+  .pill{font:700 11px ui-monospace,monospace;padding:3px 9px;border-radius:99px;background:#1a2540;color:var(--mut)}
+  .pill.on{background:rgba(0,230,118,.18);color:var(--gn)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:11px;color:var(--mut)}
+  input[type=number],select{background:var(--sub);border:1px solid var(--bdr);color:var(--txt);border-radius:8px;padding:8px 10px;font:600 13px ui-monospace,monospace;width:100%}
+  .chk{display:flex;align-items:center;gap:8px;background:var(--sub);border:1px solid var(--bdr);border-radius:8px;padding:9px 10px;margin-bottom:10px;font-size:12px;cursor:pointer;user-select:none}
+  .chk input{width:16px;height:16px;accent-color:var(--cy)}
+  button{border-radius:10px;border:1px solid rgba(0,229,255,.35);background:#152038;color:var(--cy);font-weight:700;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+  button.primary{width:100%;padding:11px;background:var(--cy);color:#070b14;font-size:13px}
+  button.warn{width:100%;padding:10px;background:rgba(255,171,0,.14);border-color:var(--am);color:var(--am);font-size:12px}
+  button.act{background:var(--cy);color:#070b14}
+  .dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .dpad button{height:56px;font-size:18px}
+  .stop{background:var(--rd)!important;border-color:var(--rd)!important;color:#fff!important;font-size:13px!important}
+  .spd{background:var(--sub);border:1px solid var(--bdr);border-radius:8px;padding:8px 10px}
+  .spd-top{display:flex;justify-content:space-between;font:700 11px ui-monospace,monospace;color:var(--mut);margin-bottom:5px}
+  .spd-top b{color:var(--cy)}
+  input[type=range]{width:100%;accent-color:var(--cy)}
+  .sensors{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:6px}
+  .sbox{background:var(--sub);border:1px solid var(--bdr);border-radius:8px;padding:6px 2px;text-align:center;font:700 10px ui-monospace,monospace}
+  .sbox.w{background:#f2f6ff;color:#070b14;border-color:#fff}
+  .sbox.b{background:#0b101e;color:var(--mut);border-color:#22304d}
+  .sbox .idx{font-size:9px;opacity:.75}
+  .sbox .clr{font-size:11px;margin-top:2px}
+  .sbox .val{font-size:9px;margin-top:2px;opacity:.8}
+  .status{font:11px ui-monospace,monospace;color:var(--mut);background:var(--sub);border:1px solid var(--bdr);border-radius:8px;padding:7px 9px;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
+  .status b{color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. IMU Turn & White-Line Stick -->
+  <div class="card">
+    <div class="hdr">
+      <h2>IMU Turn Controller</h2>
+      <span id="yawPill" class="pill">YAW: 0.0&deg;</span>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Direction</label>
+        <select id="turnDir">
+          <option value="right">Right (+deg)</option>
+          <option value="left">Left (-deg)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Degrees</label>
+        <input id="turnDeg" type="number" min="1" max="360" step="1" value="90">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Turn Speed (PWM)</label>
+        <input id="turnPwm" type="number" min="55" max="255" step="5" value="100">
+      </div>
+      <div class="field">
+        <label>Sensor Start Deg (&lt; Deg)</label>
+        <input id="startDeg" type="number" min="0" max="359" step="1" value="55">
+      </div>
+    </div>
+    <label class="chk">
+      <input id="stickLine" type="checkbox" checked>
+      <span>Stick to white line (sensor takeover after Sensor Start Deg)</span>
+    </label>
+    <button class="primary" onclick="runTurn()">EXECUTE TURN</button>
+    <div class="status"><span>Status:</span><b id="stTurn">Idle</b></div>
+  </div>
+
+  <!-- 2. Separate Manual Control -->
+  <div class="card">
+    <div class="hdr">
+      <h2>Manual Drive</h2>
+      <span id="manPill" class="pill">STOPPED</span>
+    </div>
+    <div class="dpad">
+      <span></span>
+      <button data-dir="fwd">&#9650;</button>
+      <span></span>
+      <button data-dir="left">&#9664;</button>
+      <button class="stop" onclick="stopManual()">STOP</button>
+      <button data-dir="right">&#9654;</button>
+      <span></span>
+      <button data-dir="back">&#9660;</button>
+      <span></span>
+    </div>
+    <div class="spd">
+      <div class="spd-top"><span>MANUAL PWM</span><b id="manPwmVal">110</b></div>
+      <input id="manPwm" type="range" min="45" max="255" step="5" value="110" oninput="$('manPwmVal').textContent=this.value">
+    </div>
+  </div>
+
+  <!-- 3. 8 Sensors (Black / White) + 360 Calibrate -->
+  <div class="card">
+    <div class="hdr">
+      <h2>IR Sensors (S0..S7)</h2>
+      <span id="lineSummary" class="pill">W:0 B:8</span>
+    </div>
+    <button class="warn" onclick="cal360()">CALIBRATE SENSORS (360&deg; ROTATE)</button>
+    <div id="sensorGrid" class="sensors"></div>
+    <div class="status"><span>Last Action:</span><b id="stLast">Idle</b></div>
+  </div>
+
+</div>
+<script>
+const $ = id => document.getElementById(id);
+
+// Build 8 sensor cards
+const grid = $('sensorGrid');
+for (let i = 0; i < 8; i++) {
+  grid.innerHTML += `<div id="sc${i}" class="sbox b"><div class="idx">S${i}</div><div id="cc${i}" class="clr">B</div><div id="vc${i}" class="val">---</div></div>`;
+}
+
+async function runTurn() {
+  const dir = $('turnDir').value;
+  const deg = $('turnDeg').value;
+  const pwm = $('turnPwm').value;
+  const start = $('startDeg').value;
+  const stick = $('stickLine').checked ? 1 : 0;
+  $('stTurn').textContent = 'Turning...';
+  try {
+    const r = await fetch(`/turn?dir=${dir}&deg=${deg}&pwm=${pwm}&stick=${stick}&start=${start}`);
+    const t = await r.text();
+    $('stTurn').textContent = t;
+    $('stLast').textContent = t;
+  } catch (e) {
+    $('stTurn').textContent = 'Request failed';
+  }
+}
+
+async function cal360() {
+  const pwm = $('turnPwm').value;
+  $('stLast').textContent = 'Rotating 360°...';
+  try {
+    const r = await fetch(`/cal360?pwm=${pwm}`);
+    $('stLast').textContent = await r.text();
+  } catch (e) {
+    $('stLast').textContent = 'Cal failed';
+  }
+}
+
+// Separate manual control
+let activeDir = null, hbTimer = null, heldKey = null;
+function sendManual(dir) {
+  const pwm = $('manPwm').value;
+  fetch(`/manual?dir=${dir}&pwm=${pwm}`).catch(() => {});
+}
+function startManual(dir) {
+  if (activeDir === dir) return;
+  clearInterval(hbTimer);
+  activeDir = dir;
+  sendManual(dir);
+  hbTimer = setInterval(() => sendManual(dir), 150);
+  $('manPill').textContent = dir.toUpperCase();
+  $('manPill').className = 'pill on';
+  document.querySelectorAll('[data-dir]').forEach(b => b.classList.toggle('act', b.dataset.dir === dir));
+}
+function stopManual() {
+  clearInterval(hbTimer); hbTimer = null; activeDir = null;
+  sendManual('stop');
+  $('manPill').textContent = 'STOPPED';
+  $('manPill').className = 'pill';
+  document.querySelectorAll('[data-dir]').forEach(b => b.classList.remove('act'));
+}
+document.querySelectorAll('[data-dir]').forEach(btn => {
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); startManual(btn.dataset.dir); });
+  ['pointerup', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stopManual));
+  btn.addEventListener('pointerleave', e => { if (e.buttons) stopManual(); });
+});
+const KM = { ArrowUp:'fwd', w:'fwd', W:'fwd', ArrowDown:'back', s:'back', S:'back', ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right' };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === ' ') { e.preventDefault(); heldKey = null; stopManual(); return; }
+  const d = KM[e.key];
+  if (d && !e.repeat) { e.preventDefault(); heldKey = e.key; startManual(d); }
+});
+document.addEventListener('keyup', e => { if (e.key === heldKey) { heldKey = null; stopManual(); } });
+window.addEventListener('blur', () => { heldKey = null; stopManual(); });
+
+// Poll 8 sensors + yaw
+async function pollState() {
+  try {
+    const r = await fetch('/state');
+    const d = await r.json();
+    $('yawPill').textContent = `YAW: ${d.yaw.toFixed(1)}°`;
+    $('lineSummary').textContent = `W:${d.w} B:${d.b}`;
+    $('stLast').textContent = d.status; $('stTurn').textContent = d.status;
+    for (let i = 0; i < 8; i++) {
+      const isW = d.colors[i] === 'W';
+      $(`sc${i}`).className = 'sbox ' + (isW ? 'w' : 'b');
+      $(`cc${i}`).textContent = d.colors[i];
+      $(`vc${i}`).textContent = d.vals[i];
+    }
+  } catch (e) {}
+}
+setInterval(pollState, 180);
+pollState();
+</script>
+</body>
+</html>
+)HTML";
+
+void handleRoot() { server.send_P(200, "text/html", INDEX_HTML); }
+
+void queueJob(const JobReq &j, const char *reply) {
+    bool ok = false;
+    portENTER_CRITICAL(&mux);
+    if (!busy && pending.type == JOB_NONE) { pending = j; man.active = false; ok = true; }
+    portEXIT_CRITICAL(&mux);
+    server.send(200, "text/plain", ok ? reply : "Busy - wait for current action");
+}
+
+void handleTurn() {
+    JobReq j = { JOB_TURN };
+    j.left     = server.arg("dir") == "left";
+    j.deg      = fabsf(server.arg("deg").toFloat());
+    j.pwm      = constrain(server.arg("pwm").toInt(), ctrl.minTurnPwm, 255);
+    j.stick    = server.arg("stick").toInt() != 0;
+    j.startDeg = server.arg("start").toFloat();
+    if (j.deg <= 0.0f) j.deg = 90.0f;
+    if (j.stick && j.startDeg >= j.deg) j.startDeg = max(0.0f, j.deg - 15.0f);
+    queueJob(j, "Turn started");
+}
+
+void handleCal360() {
+    JobReq j = { JOB_CAL };
+    j.pwm = constrain(server.arg("pwm").toInt(), ctrl.minTurnPwm, 220);
+    queueJob(j, "Calibration started");
+}
+
+void handleManual() {
+    String dir = server.arg("dir");
+    int    pwm = constrain(server.arg("pwm").toInt(), 45, 255);
+    ManualCmd m = { true, 0, 0, millis() };
+    const char *st = "Manual STOP";
+    if      (dir == "fwd")   { m.l =  pwm; m.r =  pwm; st = "Manual FWD"; }
+    else if (dir == "back")  { m.l = -pwm; m.r = -pwm; st = "Manual BACK"; }
+    else if (dir == "left")  { m.l = -pwm; m.r =  pwm; st = "Manual LEFT"; }
+    else if (dir == "right") { m.l =  pwm; m.r = -pwm; st = "Manual RIGHT"; }
+    else                     { m.active = false; }
+
+    if (busy) { server.send(200, "text/plain", "Busy"); return; }
+    portENTER_CRITICAL(&mux); man = m; portEXIT_CRITICAL(&mux);
+    setStatus(st);
+    server.send(200, "text/plain", st);
+}
+
+void handleState() {
+    Snap s;
+    portENTER_CRITICAL(&mux); s = snap; portEXIT_CRITICAL(&mux);
+
+    char buf[420];
+    int n = snprintf(buf, sizeof(buf), "{\"yaw\":%.1f,\"w\":%u,\"b\":%u,\"status\":\"%s\",\"colors\":[",
+                     s.yaw, s.w, s.b, s.status);
+    for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++)
+        n += snprintf(buf + n, sizeof(buf) - n, "%s\"%c\"", i ? "," : "", ((s.mask >> i) & 1) ? 'W' : 'B');
+    n += snprintf(buf + n, sizeof(buf) - n, "],\"vals\":[");
+    for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++)
+        n += snprintf(buf + n, sizeof(buf) - n, "%s%u", i ? "," : "", s.vals[i]);
+    snprintf(buf + n, sizeof(buf) - n, "]}");
+    server.send(200, "application/json", buf);
+}
+
+void webTask(void *) { for (;;) { server.handleClient(); delay(2); } }
+
+void runJob(const JobReq &j) {
+    busy = true;
+    char buf[48];
+    if (j.type == JOB_TURN) {
+        setStatus("Turning...");
+        TurnSide side = j.left ? TURN_LEFT : TURN_RIGHT;
+        if (j.stick) {
+            bool ok = ctrl.turnToLine(side, j.deg, j.startDeg, j.pwm);
+            snprintf(buf, sizeof(buf), ok ? "Line locked after %.0f deg" : "No line lock, turned %.0f deg", fabsf(imu.yawDeg));
+        } else {
+            bool ok = ctrl.turnIMU(side, j.deg, j.pwm);
+            snprintf(buf, sizeof(buf), ok ? "IMU turn OK (%.1f deg)" : "IMU turn timeout (%.1f deg)", fabsf(imu.yawDeg));
+        }
+        setStatus(buf);
+    } else if (j.type == JOB_CAL) {
+        calibrateSensors360(j.pwm);
+    }
+    ctrl.detectLine(3);
+    publishSnapshot();
+    busy = false;
+}
+
+void setup() {
+    Serial.begin(115200);
+    motors.begin();
+    imuReady = imu.begin();
+    if (imuReady) imu.calibrate();
+    setStatus(imuReady ? "Idle" : "ERR: IMU not found");
+
+    ctrl.tick   = publishSnapshot;
+    ctrl.tickMs = 40;
+
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASS);
+    server.on("/", handleRoot);
+    server.on("/turn", handleTurn);
+    server.on("/manual", handleManual);
+    server.on("/cal360", handleCal360);
+    server.on("/state", handleState);
+    server.begin();
+    xTaskCreatePinnedToCore(webTask, "web", 8192, NULL, 1, NULL, 0);
+
+    Serial.printf("Control Dashboard -> http://%s (AP: %s | PASS: %s)\n",
+                  WiFi.softAPIP().toString().c_str(), WIFI_AP_SSID, WIFI_AP_PASS);
+}
+
+void loop() {
+
+    JobReq j; bool have = false;
+    portENTER_CRITICAL(&mux);
+    if (pending.type != JOB_NONE) { j = pending; pending.type = JOB_NONE; have = true; }
+    portEXIT_CRITICAL(&mux);
+    if (have) runJob(j);
+
+    static bool driving = false;
+    ManualCmd m;
+    portENTER_CRITICAL(&mux); m = man; portEXIT_CRITICAL(&mux);
+    if (m.active && millis() - m.ms <= MANUAL_TIMEOUT_MS) {
+        motors.setMotors(m.l, m.r);
+        driving = true;
+    } else if (driving) {
+        motors.brake();
+        driving = false;
+        if (m.active) { portENTER_CRITICAL(&mux); man.active = false; portEXIT_CRITICAL(&mux); setStatus("Manual Failsafe"); }
+    }
+
+    if (imuReady) imu.update();
+    static uint32_t lastMs = 0;
+    if (millis() - lastMs >= 80) {
+        lastMs = millis();
+        ctrl.detectLine(3);
+        publishSnapshot();
+    }
+}
+
+============================================================
+FILE: dryRun/dryRun.h
+============================================================
+#pragma once
+#include <Arduino.h>
+#include <math.h>
+#include <new>
+#include <stdarg.h>
+#include <freertos/semphr.h>
+
+#if __has_include("../config.h")
+  #include "../config.h"
+#elif __has_include("config.h")
+  #include "config.h"
+#else
+  #error "config.h not found! Place config.h in the project root or sketch folder."
+#endif
+
+#if __has_include("../control/control.h")
+  #include "../control/control.h"
+#else
+  #include "control.h"
+#endif
+#if __has_include("../encoder/encoder.h")
+  #include "../encoder/encoder.h"
+#elif __has_include("../encoder/encoders.h")
+  #include "../encoder/encoders.h"
+#else
+  #include "encoder.h"
+#endif
+
+enum DryState : uint8_t { DR_IDLE, DR_CALIB, DR_RUN, DR_DONE, DR_EXHAUSTED, DR_ESTOP, DR_ERROR };
+
+struct DryParams {
+    float   kp              = DR_DEFAULT_KP;
+    float   ki              = DR_DEFAULT_KI;
+    float   kd              = DR_DEFAULT_KD;
+    int     baseSpeed       = DR_DEFAULT_BASE_SPEED;
+    int     creepSpeed      = DR_DEFAULT_CREEP_SPEED;
+    int     turnSpeed       = DR_DEFAULT_TURN_SPEED;
+    int     calTurnSpeed    = DR_DEFAULT_CAL_TURN_SPEED;
+    int     maxPwm          = DR_DEFAULT_MAX_PWM;
+    float   decideMm        = DR_DEFAULT_DECIDE_MM;
+    float   moveMm          = DR_DEFAULT_MOVE_MM;
+    float   turnStartDeg    = DR_DEFAULT_TURN_START_DEG;
+    float   uTurnStartDeg   = DR_DEFAULT_UTURN_START_DEG;
+    float   endBoxMm        = DR_DEFAULT_END_BOX_MM;
+    float   deadEndMm       = DR_DEFAULT_DEAD_END_MM;
+    float   blankMm         = DR_DEFAULT_BLANK_MM;
+    float   yawKp           = DR_DEFAULT_YAW_KP;
+    float   matchTolMm      = DR_DEFAULT_MATCH_TOL_MM;
+    int     runSpeed        = DR_DEFAULT_RUN_SPEED;
+    int     runCreep        = DR_DEFAULT_RUN_CREEP;
+    uint8_t followSamples   = DR_DEFAULT_FOLLOW_SAMPLES;
+    uint8_t takeoverSamples = DR_DEFAULT_TAKEOVER_SAMPLES;
+    uint8_t juncSamples     = DR_DEFAULT_JUNC_SAMPLES;
+    uint8_t calSamples      = DR_DEFAULT_CAL_SAMPLES;
+    uint8_t  juncWinSamples  = DR_DEFAULT_WIN_SAMPLES;
+    uint16_t irTimeoutUs     = DR_DEFAULT_IR_TIMEOUT_US;
+};
+
+struct DryInfo {
+    DryState state = DR_IDLE;
+    char     status[56] = "Idle";
+    uint8_t  hdg = 0;
+    bool     retreat = false;
+    int16_t  px = 0, py = 0;
+    uint8_t  nJ = 0, sp = 0;
+    float    segMm = 0, err = 0, pTerm = 0, iTerm = 0, dTerm = 0;
+    char     junc[72]  = "--";
+    char     stack[200] = "";
+    char     path[DR_ROUTE_STR] = "";
+    char     route[DR_ROUTE_STR] = "";
+    char     log[DR_LOG_N][DR_LOG_W] = {};
+    uint16_t logSeq = 0;
+};
+
+class DryRun {
+public:
+    DryParams p;
+    DryInfo   info;
+    void   (*tick)() = nullptr;
+    uint32_t tickMs  = DR_TICK_MS;
+    int      ledPin  = -1;
+
+    DryRun(IMU& i, Motors& m, Sensors& s, Encoders& e, Control& c) : _imu(i), _m(m), _s(s), _e(e), _c(c) { _pmx = xSemaphoreCreateMutex(); }
+
+    void emergencyStop() {
+        _c.abort = true;
+        _m.brake();
+    }
+
+    DryParams getStaged()                     { lock(); DryParams c = _pend; unlock(); return c; }
+    void      stageParams(const DryParams &n) { lock(); _pend = n; _pendFlag = true; unlock(); }
+    void      loadParams(const DryParams &n)  { p = n; _pend = n; syncControlSamples(); }
+    void      applyPending() {
+        if (!_pmx) return;
+        bool changed = false;
+        lock();
+        if (_pendFlag) { p = _pend; _pendFlag = false; changed = true; }
+        unlock();
+        if (changed) syncControlSamples();
+    }
+    const char* route() const { return _route; }
+    bool      hasRoute() const { return _routeValid; }
+    void      setRoute(const char *r) {
+        parseRouteString(r);
+        formatSteps(_routeSteps, _routeLen, _route, sizeof(_route));
+        _routeValid = true;
+        strncpy(info.route, _route, sizeof(info.route) - 1);
+        info.route[sizeof(info.route) - 1] = 0;
+    }
+
+    bool calibrateIMU(bool keepRoute = true) {
+        _m.brake();
+        info.state = DR_CALIB;
+        setStatus("Calibrating IMU (keep bot still)...");
+        pumpNow();
+        bool ok = _imu.calibrate();
+        _imu.zeroYaw();
+        info.state = DR_IDLE;
+        setStatus(ok ? "IMU calibrated & zeroed" : "ERR: IMU calibration failed");
+        if (!keepRoute) { _routeValid = false; _route[0] = 0; info.route[0] = 0; }
+        pumpNow();
+        return ok;
+    }
+
+    void resetState(bool clearRoute = true, bool recalImu = true) {
+        _c.abort = false;
+        _m.brake();
+        _e.reset();
+        _c.resetHysteresis();
+        _nJ = 0; _sp = 0; _hdg = 0; _px = 0; _py = 0; _retreat = false;
+        _justTurned = false; _rollingStart = false;
+        info.segMm = info.err = info.pTerm = info.iTerm = info.dTerm = 0;
+        info.stack[0] = 0;
+        info.path[0]  = 0;
+        strcpy(info.junc, "--");
+        memset(info.log, 0, sizeof(info.log));
+        info.logSeq = 0;
+        _nSteps = 0; _carryMm = 0.0f;
+        if (clearRoute) {
+            _routeValid = false;
+            _routeLen = 0;
+            _route[0]   = 0;
+            info.route[0] = 0;
+        }
+        if (ledPin >= 0) digitalWrite(ledPin, LOW);
+        syncInfo();
+        if (recalImu) {
+            calibrateIMU(!clearRoute);
+            setStatus("Reset complete (IMU zeroed)");
+        } else {
+            _imu.zeroYaw();
+            info.state = DR_IDLE;
+            setStatus("Reset complete");
+        }
+        logf("System reset");
+        pumpNow();
+    }
+
+    bool calibrate360(int spinPwm = -1, uint32_t timeoutMs = DR_CAL_TIMEOUT_MS) {
+        _c.abort = false;
+        applyPending();
+        _m.brake();
+        _c.resetHysteresis();
+        info.state = DR_CALIB;
+        setStatus("Calibrating IMU before +/-45 swipe...");
+        pumpNow();
+        if (!_imu.calibrate()) {
+            return fail("ERR: IMU calibration failed");
+        }
+
+        uint16_t oldMin[IR_SENSOR_COUNT], oldMax[IR_SENSOR_COUNT];
+        memcpy(oldMin, _s.calMin, sizeof(oldMin));
+        memcpy(oldMax, _s.calMax, sizeof(oldMax));
+
+        setStatus("Calibrating IR: +/-45 deg swipe x2");
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            _s.calMin[i] = QTRX_TIMEOUT_US;
+            _s.calMax[i] = 0;
+        }
+
+        _imu.zeroYaw();
+        _imu.update();
+
+        int maxSpin = constrain(spinPwm > 0 ? spinPwm : p.calTurnSpeed, 30, 220);
+        int minSpin = constrain(_c.minTurnPwm, 30, maxSpin);
+        const float taperSpan = DR_CAL_TAPER_SPAN_DEG;
+
+        constexpr uint8_t NUM_LEGS = (uint8_t)(DR_CAL_SWIPE_COUNT * 2 + 1);
+        float targets[NUM_LEGS];
+        for (uint8_t s = 0; s < DR_CAL_SWIPE_COUNT; s++) {
+            targets[s * 2]     =  DR_CAL_SWIPE_DEG;
+            targets[s * 2 + 1] = -DR_CAL_SWIPE_DEG;
+        }
+        targets[NUM_LEGS - 1] = 0.0f;
+
+        uint16_t win[3][IR_SENSOR_COUNT];
+        uint8_t  winFill = 0;
+        uint8_t  winIdx  = 0;
+        struct CalBufGuard {
+            uint16_t* ptr = nullptr;
+            uint16_t  cap = 0;
+            ~CalBufGuard() { delete[] ptr; }
+        } calBuf;
+        calBuf.cap = DR_CAL_MAX_SAMPLES;
+        calBuf.ptr = new (std::nothrow) uint16_t[(size_t)IR_SENSOR_COUNT * calBuf.cap];
+        if (!calBuf.ptr) {
+            calBuf.cap = 256;
+            calBuf.ptr = new (std::nothrow) uint16_t[(size_t)IR_SENSOR_COUNT * calBuf.cap];
+        }
+        auto calAt = [&](uint8_t ch, uint16_t idx) -> uint16_t& { return calBuf.ptr[(size_t)ch * calBuf.cap + idx]; };
+        uint16_t calCnt = 0;
+        uint16_t calStride = 1, calSeen = 0;
+
+        uint32_t t0 = millis();
+        bool full = true;
+        uint8_t nCal = constrain(p.calSamples, (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES);
+
+        for (uint8_t leg = 0; leg < NUM_LEGS && !_c.abort; leg++) {
+            float target = targets[leg];
+            bool  isLast = (leg == NUM_LEGS - 1);
+            uint32_t movingMs = millis();
+            bool reached = false;
+
+            while ((timeoutMs == 0 || (millis() - t0 < timeoutMs)) && !_c.abort) {
+                _imu.update(true);
+                float err = target - _imu.yawDeg;
+                bool passed = isLast ? (fabsf(err) <= DR_CAL_TOL_DEG)
+                                     : ((target > 0.0f) ? (_imu.yawDeg >= target - DR_CAL_TOL_DEG)
+                                                        : (_imu.yawDeg <= target + DR_CAL_TOL_DEG));
+                if (passed) { reached = true; break; }
+
+                if (fabsf(_imu.gyroZ) > 12.0f) movingMs = millis();
+                int stallBoost = min((int)((millis() - movingMs) / 20), 30);
+                int floorPwm   = min(minSpin + stallBoost, maxSpin);
+
+                int cmdPwm = maxSpin;
+                if (isLast && fabsf(err) < taperSpan) {
+                    float frac = fabsf(err) / taperSpan;
+                    cmdPwm = floorPwm + (int)roundf((maxSpin - floorPwm) * frac);
+                }
+                if (cmdPwm < floorPwm) cmdPwm = floorPwm;
+                int signedPwm = (err > 0.0f) ? cmdPwm : -cmdPwm;
+
+                if (_c.abort) break;
+                _m.setMotors(signedPwm, -signedPwm);
+
+                for (uint8_t k = 0; k < nCal; k++) {
+                    _imu.update(true);
+                    bool kPassed = isLast ? (fabsf(target - _imu.yawDeg) <= DR_CAL_TOL_DEG)
+                                          : ((target > 0.0f) ? (_imu.yawDeg >= target - DR_CAL_TOL_DEG)
+                                                             : (_imu.yawDeg <= target + DR_CAL_TOL_DEG));
+                    if (kPassed) { reached = true; break; }
+
+                    const uint16_t* cur = _s.readRaw(nullptr, QTRX_TIMEOUT_US);
+                    memcpy(win[winIdx], cur, sizeof(win[0]));
+                    winIdx = (winIdx + 1) % 3;
+                    if (winFill < 3) winFill++;
+
+                    if (winFill >= 3) {
+                        bool take = ((calSeen++ % calStride) == 0);
+                        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                            uint16_t m = med3(win[0][i], win[1][i], win[2][i]);
+                            _s.raw[i] = m;
+                            if (calBuf.ptr) {
+                                if (take && calCnt < calBuf.cap) calAt(i, calCnt) = m;
+                            } else {
+                                if (m < _s.calMin[i]) _s.calMin[i] = m;
+                                if (m > _s.calMax[i]) _s.calMax[i] = m;
+                            }
+                        }
+                        if (calBuf.ptr && take) {
+                            calCnt++;
+                            if (calCnt >= calBuf.cap) {
+                                uint16_t half = calCnt / 2;
+                                for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                                    for (uint16_t j = 0; j < half; j++) calAt(i, j) = calAt(i, (uint16_t)(j * 2));
+                                }
+                                calCnt = half;
+                                calStride = (uint16_t)min((int)calStride * 2, 64);
+                            }
+                        }
+                    }
+                    if ((k & 7) == 7) {
+                        pump();
+                        yield();
+                        if (_c.abort) break;
+                    }
+                }
+                if (reached || _c.abort) break;
+                pump();
+                yield();
+            }
+
+            if (!reached) { full = false; break; }
+
+            if (isLast) _m.brake();
+        }
+
+        _m.brake();
+        if (_c.abort) {
+            memcpy(_s.calMin, oldMin, sizeof(oldMin));
+            memcpy(_s.calMax, oldMax, sizeof(oldMax));
+            return stopped();
+        }
+
+        uint32_t settleStart = millis();
+        while (millis() - settleStart < 30) {
+            _imu.update(true);
+            delay(2);
+        }
+
+        uint16_t trimCnt = 0;
+        if (calBuf.ptr && calCnt > 0) {
+            trimCnt = (calCnt >= 20) ? (uint16_t)((calCnt * DR_CAL_TRIM_PCT) / 100U)
+                                     : ((calCnt >= 3) ? 1 : 0);
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                sortU16(&calBuf.ptr[(size_t)i * calBuf.cap], calCnt);
+                _s.calMin[i] = calAt(i, trimCnt);
+                _s.calMax[i] = calAt(i, (uint16_t)(calCnt - 1 - trimCnt));
+            }
+        }
+
+        uint16_t minSpread = 65535; uint8_t worst = 0;
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            uint16_t sp = _s.calMax[i] > _s.calMin[i] ? _s.calMax[i] - _s.calMin[i] : 0;
+            if (sp < minSpread) { minSpread = sp; worst = i; }
+        }
+        char b[56];
+        bool ok = full && minSpread >= DR_CAL_MIN_SPREAD_US;
+        if (!ok) {
+            memcpy(_s.calMin, oldMin, sizeof(oldMin));
+            memcpy(_s.calMax, oldMax, sizeof(oldMax));
+        }
+        _c.resetHysteresis();
+
+        Serial.print("IR calMin: ");
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) { Serial.print(_s.calMin[i]); Serial.print(' '); }
+        Serial.print("| calMax: ");
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) { Serial.print(_s.calMax[i]); Serial.print(' '); }
+        Serial.println();
+
+        if (!full)         snprintf(b, sizeof(b), "Cal TIMEOUT at %.1f deg", _imu.yawDeg);
+        else if (!ok)      snprintf(b, sizeof(b), "CAL WEAK: S%u spread %u us", worst, minSpread);
+        else               snprintf(b, sizeof(b), "IR cal (%u smpl, -%u/%u trim, sp %u)", calCnt, trimCnt, trimCnt, minSpread);
+        info.state = DR_IDLE;
+        setStatus(b);
+        logf("%s", b);
+        pumpNow();
+        return ok;
+    }
+
+    bool hasValidIRCal() const {
+        return _c.useRawThreshold || _s.isCalibrated();
+    }
+
+    struct SampleTrace {
+        uint32_t seq     = 0;
+        uint8_t  count   = 0;
+        uint32_t totalUs = 0;
+        bool     locked  = false;
+        char     tag[28] = "LIVE";
+        float    timeMs[CTRL_MAX_JUNC_WIN] = {};
+        uint16_t val[CTRL_MAX_JUNC_WIN][IR_SENSOR_COUNT] = {};
+    };
+    SampleTrace trace;
+
+    void unlockLiveTrace() {
+        trace.locked = false;
+        snapshotRollingWindow("LIVE", false);
+    }
+
+    void snapshotRollingWindow(const char *tag, bool lockTrace) {
+        trace.count = _c.snapshotWindow(trace.timeMs, trace.val, trace.totalUs);
+        strncpy(trace.tag, tag, sizeof(trace.tag) - 1);
+        trace.tag[sizeof(trace.tag) - 1] = 0;
+        trace.locked = lockTrace;
+        trace.seq++;
+    }
+
+    void collectAndPrintSamples(uint8_t requested = 0) {
+        _c.abort = false;
+        applyPending();
+        uint8_t n = requested > 0 ? requested : p.juncWinSamples;
+        n = constrain(n, (uint8_t)1, (uint8_t)CTRL_MAX_JUNC_WIN);
+        bool useCal = (!_c.useRawThreshold && _s.isCalibrated());
+        uint16_t buf[IR_SENSOR_COUNT];
+
+        trace.count = 0;
+        trace.totalUs = 0;
+        strncpy(trace.tag, useCal ? "BURST (cal)" : "BURST (raw us)", sizeof(trace.tag) - 1);
+        trace.tag[sizeof(trace.tag) - 1] = 0;
+
+        uint32_t tStartUs = micros();
+        for (uint8_t s = 0; s < n; s++) {
+            if (useCal) _s.readCalibrated(buf);
+            else        _s.readRaw(buf);
+            uint32_t dtUs = micros() - tStartUs;
+            trace.timeMs[s] = dtUs / 1000.0f;
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) trace.val[s][i] = buf[i];
+            trace.count = s + 1;
+            trace.totalUs = dtUs;
+            if (_c.abort) break;
+        }
+        trace.locked = true;
+        trace.seq++;
+
+        float hz = (trace.totalUs > 0) ? ((float)trace.count * 1e6f / (float)trace.totalUs) : 0.0f;
+        Serial.printf("=== Captured %u IR samples (%s) in %.2f ms (%.0f Hz) ===\n",
+                      trace.count, trace.tag, trace.totalUs / 1000.0f, hz);
+        for (uint8_t s = 0; s < trace.count; s++) {
+            Serial.printf("  #%02u [+%6.2f ms]: %4u %4u %4u %4u %4u %4u %4u %4u\n",
+                          s + 1, trace.timeMs[s],
+                          trace.val[s][0], trace.val[s][1], trace.val[s][2], trace.val[s][3],
+                          trace.val[s][4], trace.val[s][5], trace.val[s][6], trace.val[s][7]);
+        }
+        logf("Sampled %u in %.2f ms (%.0f Hz)", trace.count, trace.totalUs / 1000.0f, hz);
+        setStatus("Samples captured");
+        pumpNow();
+    }
+
+    bool run() {
+        _c.abort = false;
+        applyPending(); _replay = false; syncSpeeds();
+        if (!hasValidIRCal()) return fail("Calibrate IR sensors first");
+
+        _c.resetHysteresis();
+        _routeValid = false; _routeLen = 0; _route[0] = 0; info.route[0] = 0;
+        _nJ = 0; _sp = 0; _nSteps = 0; _carryMm = 0.0f;
+        _hdg = 0; _px = _py = 0; _retreat = false;
+        _justTurned = false; _rollingStart = false;
+        memset(info.log, 0, sizeof(info.log)); info.logSeq = 0;
+        info.stack[0] = 0; info.path[0] = 0; strcpy(info.junc, "--");
+        info.state = DR_RUN; syncInfo();
+
+        setStatus("Zeroing IMU...");
+        pumpNow();
+        if (!_imu.calibrate()) return fail("ERR: IMU calibration failed");
+        _imu.zeroYaw();
+
+        setStatus("Running: following line");
+        if (ledPin >= 0) digitalWrite(ledPin, LOW);
+        logf("Dry run started (LSRB)");
+
+        for (;;) {
+            applyPending(); syncSpeeds();
+            Ev e = follow();
+            if (e == EV_ABORT) return stopped();
+            if (e == EV_FAULT) return fail(_faultMsg[0] ? _faultMsg : "ERR: Follow fault");
+            if (e == EV_END) {
+                logf("Goal reached (END box: %.0f mm)", p.endBoxMm);
+                saveWinningRoute();
+                return finish(DR_DONE, "END box reached - LED on");
+            }
+            if (e == EV_LOST) {
+                logf("Dead end (no reverse, %.0f mm) -> 180 U-turn", info.segMm);
+                _retreat = true; syncInfo();
+                if (!deadEndUTurn()) return halted();
+                continue;
+            }
+            bool L, S, R;
+            int c = crawl(L, S, R);
+            if (c == 2) return stopped();
+            if (c == 4) return fail(_faultMsg[0] ? _faultMsg : "ERR: Crawl fault");
+            if (c == 1) {
+                logf("Goal reached (END box)");
+                saveWinningRoute();
+                return finish(DR_DONE, "END box reached - LED on");
+            }
+            uint16_t detMm = (uint16_t)constrain((int)roundf(_d0 + _carryMm), 0, 60000);
+            if (!node(_e.getDistAvg(), detMm, L, S, R)) return halted();
+        }
+    }
+
+    bool replay() {
+        if (!_routeValid) return fail("No route - do a dry run first");
+        if (!hasValidIRCal()) return fail("Calibrate IR sensors first");
+        _c.abort = false;
+        applyPending(); _replay = true; syncSpeeds();
+        _c.resetHysteresis();
+        _hdg = 0; _px = _py = 0; _retreat = false; _justTurned = false; _rollingStart = false;
+        memset(info.log, 0, sizeof(info.log)); info.logSeq = 0;
+        info.state = DR_RUN; info.stack[0] = 0; strcpy(info.junc, "--");
+        strncpy(info.path, _route, sizeof(info.path) - 1); info.path[sizeof(info.path) - 1] = 0;
+        syncInfo();
+
+        setStatus("Zeroing IMU...");
+        pumpNow();
+        if (!_imu.calibrate()) return fail("ERR: IMU calibration failed");
+        _imu.zeroYaw();
+
+        setStatus("Replay: following route");
+        if (ledPin >= 0) digitalWrite(ledPin, LOW);
+        logf("Replay started (%u steps) | %s", _routeLen, _route[0] ? _route : "(straight)");
+        static const char K[] = "SRBL";
+        uint8_t ri = 0;
+        float   remDistMm = (ri < _routeLen) ? (float)_routeSteps[0].distMm : 0.0f;
+
+        for (;;) {
+            applyPending(); syncSpeeds();
+            float   gateMm   = p.blankMm;
+            float   passSMm  = -1.0f;
+            uint8_t sideMask = 0;
+
+            if (ri < _routeLen) {
+                const RouteStep &st = _routeSteps[ri];
+                float tol = constrain(max((float)DR_REPLAY_DIST_TOL_MM, remDistMm * 0.15f),
+                                      (float)DR_REPLAY_DIST_TOL_MM, 140.0f);
+                if (remDistMm > 0.0f) {
+                    gateMm = max(p.blankMm, remDistMm - tol);
+                }
+                if (st.move == 'L') {
+                    sideMask = 1;
+                } else if (st.move == 'R') {
+                    sideMask = 2;
+                } else {
+                    sideMask = 3;
+                    if (remDistMm > 0.0f) passSMm = remDistMm + tol;
+                }
+            }
+
+            Ev e = follow(gateMm, sideMask, passSMm);
+            if (e == EV_ABORT) return stopped();
+            if (e == EV_FAULT) return fail(_faultMsg[0] ? _faultMsg : "ERR: Follow fault");
+            if (e == EV_END) {
+                logf("Goal reached (END box: %.0f mm)", p.endBoxMm);
+                return finish(DR_DONE, "Replay done - END box, LED on");
+            }
+            if (e == EV_PASS_S && ri < _routeLen && _routeSteps[ri].move == 'S') {
+
+                float passedD = _e.getDistAvg();
+                float expectedEndOfS = remDistMm + max(p.moveMm, p.decideMm);
+                float overshoot = passedD - expectedEndOfS;
+                logf("Replay #%u: S passed @%.0fmm -> auto-sync", (unsigned)(ri + 1), passedD);
+                snprintf(info.junc, sizeof(info.junc), "Step %u/%u: S (auto-sync @%.0fmm)",
+                         (unsigned)(ri + 1), (unsigned)_routeLen, passedD);
+                ri++;
+                if (ri < _routeLen) {
+                    float nextD = (float)_routeSteps[ri].distMm;
+                    remDistMm = (nextD > 0.0f) ? max(0.0f, nextD - overshoot) : 0.0f;
+                } else {
+                    remDistMm = 0.0f;
+                }
+                _rollingStart = true;
+                syncInfo();
+                continue;
+            }
+            if (e == EV_LOST) return fail("Replay: unexpected dead end");
+
+            if (ri >= _routeLen) return fail("Replay: unexpected junction after route end");
+            const RouteStep &st = _routeSteps[ri];
+            const char *q = strchr(K, st.move);
+            if (!q) return fail("Replay: invalid route char");
+            uint8_t rel = (uint8_t)(q - K);
+            uint8_t dir = (uint8_t)((_hdg + rel) & 3);
+
+            bool L, S, R;
+            bool fastStraight = (rel == 0);
+            int c = crawl(L, S, R, fastStraight);
+            if (c == 2) return stopped();
+            if (c == 4) return fail(_faultMsg[0] ? _faultMsg : "ERR: Crawl fault");
+            if (c == 1) { logf("Goal reached (END box)"); return finish(DR_DONE, "Replay done - END box, LED on"); }
+
+            float segDone = _e.getDistAvg();
+            logf("Replay #%u/%u: %c @%.0fmm (exp %.0fmm)",
+                 (unsigned)(ri + 1), (unsigned)_routeLen, st.move, _d0, remDistMm);
+            snprintf(info.junc, sizeof(info.junc), "Step %u/%u: %c @%.0fmm (exp %.0fmm)",
+                     (unsigned)(ri + 1), (unsigned)_routeLen, st.move, _d0, remDistMm);
+            syncInfo();
+
+            if (rel == 0) {
+
+                ri++;
+                remDistMm = (ri < _routeLen) ? (float)_routeSteps[ri].distMm : 0.0f;
+                _rollingStart = true;
+                _e.reset();
+                continue;
+            }
+
+            bool allowRev = (rel == 1 || rel == 3);
+            TurnRes tr = tryTurnTo(dir, allowRev, S);
+            if (tr == TURN_NO_LINE) {
+
+                if (remDistMm > 0.0f) remDistMm = max(0.0f, remDistMm - segDone);
+                logf("Replay: fake %c reverted (rem %.0fmm) -> retry #%u", st.move, remDistMm, (unsigned)(ri + 1));
+                continue;
+            }
+            if (tr != TURN_OK) return halted();
+            ri++;
+            remDistMm = (ri < _routeLen) ? (float)_routeSteps[ri].distMm : 0.0f;
+        }
+    }
+
+private:
+    enum Ev : uint8_t { EV_JUNC, EV_LOST, EV_END, EV_PASS_S, EV_FAULT, EV_ABORT };
+    struct Junction  { int16_t x, y; uint8_t open, tried, parentDir, arr; };
+    struct Frame     { uint8_t j, took, stepIdx; uint16_t arrDistMm; };
+    struct RouteStep { char move; uint16_t distMm; };
+
+    IMU& _imu; Motors& _m; Sensors& _s; Encoders& _e; Control& _c;
+    Junction  _J[DR_MAX_J]; Frame _st[DR_MAX_J];
+    RouteStep _steps[DR_MAX_STEPS];
+    RouteStep _routeSteps[DR_MAX_STEPS];
+    uint8_t   _nJ = 0, _sp = 0, _nSteps = 0, _routeLen = 0, _hdg = 0;
+    int       _px = 0, _py = 0;
+    bool      _retreat = false, _trigL = false, _trigR = false;
+    bool      _firstSample = true, _justTurned = false, _rollingStart = false;
+    float     _d0 = 0, _carryMm = 0.0f, _allWhiteStart = -1.0f, _integ = 0, _lastErr = 0, _dFilt = 0, _corr = 0, _yawInteg = 0;
+    uint8_t   _allWhiteMiss = 0;
+    uint32_t  _holdLastUs = 0;
+    char      _faultMsg[48] = "";
+    uint32_t  _lastTick = 0, _rampStartMs = 0;
+    char      _route[DR_ROUTE_STR] = "";
+    bool      _routeValid = false, _replay = false;
+    int      _base = DR_DEFAULT_BASE_SPEED, _creep = DR_DEFAULT_CREEP_SPEED;
+    DryParams _pend; volatile bool _pendFlag = false; SemaphoreHandle_t _pmx = nullptr;
+    void lock()   { if (_pmx) xSemaphoreTake(_pmx, portMAX_DELAY); }
+    void unlock() { if (_pmx) xSemaphoreGive(_pmx); }
+    void syncControlSamples() {
+        _c.detectSamples   = constrain(p.followSamples,   (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES);
+        _c.takeoverSamples = constrain(p.takeoverSamples, (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES);
+        _c.setJuncWindowSamples(p.juncWinSamples);
+        _s.activeTimeoutUs = constrain(p.irTimeoutUs, (uint16_t)400, (uint16_t)QTRX_TIMEOUT_US);
+    }
+    void syncSpeeds() {
+        _base  = _replay ? p.runSpeed : p.baseSpeed;
+        _creep = _replay ? p.runCreep : p.creepSpeed;
+        syncControlSamples();
+    }
+
+    static void sortU16(uint16_t* a, uint16_t n) {
+        for (uint16_t gap = n >> 1; gap > 0; gap >>= 1) {
+            for (uint16_t i = gap; i < n; i++) {
+                uint16_t key = a[i];
+                uint16_t j = i;
+                while (j >= gap && a[j - gap] > key) {
+                    a[j] = a[j - gap];
+                    j -= gap;
+                }
+                a[j] = key;
+            }
+        }
+    }
+    static uint16_t med3(uint16_t x, uint16_t y, uint16_t z) {
+        if (x > y) { uint16_t t = x; x = y; y = t; }
+        if (y > z) { uint16_t t = y; y = z; z = t; }
+        if (x > y) { uint16_t t = x; x = y; y = t; }
+        return y;
+    }
+    static bool wh(const LineRead &l, int i) { return l.color[i] == COLOR_WHITE; }
+
+    void setStatus(const char *s) { strncpy(info.status, s, sizeof(info.status) - 1); info.status[sizeof(info.status) - 1] = 0; }
+    void pump()    { if (tick && millis() - _lastTick >= tickMs) { _lastTick = millis(); tick(); } }
+    void pumpNow() { if (tick) { _lastTick = millis(); tick(); } }
+    void syncInfo(){ info.hdg = _hdg; info.retreat = _retreat; info.px = _px; info.py = _py; info.nJ = _nJ; info.sp = _sp; }
+
+    void logf(const char *fmt, ...) {
+        char *dst = info.log[info.logSeq % DR_LOG_N];
+        va_list a; va_start(a, fmt); vsnprintf(dst, DR_LOG_W, fmt, a); va_end(a);
+        info.logSeq++;
+        Serial.println(dst);
+    }
+
+    bool stopped() { _m.brake(); info.state = DR_ESTOP; setStatus("EMERGENCY STOP"); logf("Emergency stop"); pumpNow(); return false; }
+    bool halted()  { return _c.abort ? stopped() : false; }
+    bool fail(const char *m) { _m.brake(); info.state = DR_ERROR; setStatus(m); logf("ERROR: %s", m); pumpNow(); return false; }
+    bool finish(DryState s, const char *m) {
+        _m.brake(); info.state = s; setStatus(m); syncInfo();
+        if (s == DR_DONE && ledPin >= 0) digitalWrite(ledPin, HIGH);
+        pumpNow();
+        return s == DR_DONE;
+    }
+
+    static const char* dirWord(uint8_t rel) {
+        static const char* W[4] = { "STRAIGHT", "RIGHT", "BACK", "LEFT" };
+        return W[rel & 3];
+    }
+
+    static void relOpts(uint8_t m, uint8_t h, char *o) {
+        uint8_t k = 0;
+        if ((m >> ((h + 3) & 3)) & 1) o[k++] = 'L';
+        if ((m >> h) & 1)             o[k++] = 'S';
+        if ((m >> ((h + 1) & 3)) & 1) o[k++] = 'R';
+        o[k] = 0;
+    }
+
+    static void formatSteps(const RouteStep *st, uint8_t len, char *out, size_t outSz) {
+        size_t n = 0;
+        out[0] = 0;
+        for (uint8_t i = 0; i < len && n + 1 < outSz; i++) {
+            int w = snprintf(out + n, outSz - n, "%s%c:%u", i ? "," : "", st[i].move, (unsigned)st[i].distMm);
+            if (w <= 0) break;
+            if ((size_t)w >= outSz - n) { n = outSz - 1; break; }
+            n += (size_t)w;
+        }
+        out[n] = 0;
+    }
+
+    void parseRouteString(const char *r) {
+        _routeLen = 0;
+        if (!r || !r[0]) return;
+        const char *q = r;
+        while (*q && _routeLen < DR_MAX_STEPS) {
+            while (*q == ' ' || *q == ',') q++;
+            if (!*q) break;
+            char mv = *q;
+            if (mv != 'L' && mv != 'R' && mv != 'S' && mv != 'B') { q++; continue; }
+            q++;
+            uint16_t dist = 0;
+            if (*q == ':') {
+                q++;
+                unsigned long val = 0;
+                while (*q >= '0' && *q <= '9') { val = val * 10UL + (unsigned long)(*q - '0'); q++; }
+                dist = (uint16_t)min(val, 60000UL);
+            }
+            _routeSteps[_routeLen++] = { mv, dist };
+        }
+    }
+
+    void appendStep(char mv, uint16_t distMm) {
+        if (_nSteps < DR_MAX_STEPS) {
+            _steps[_nSteps++] = { mv, distMm };
+        }
+    }
+
+    void saveWinningRoute() {
+        rebuild();
+        _routeLen = _nSteps;
+        for (uint8_t i = 0; i < _routeLen; i++) _routeSteps[i] = _steps[i];
+        formatSteps(_routeSteps, _routeLen, _route, sizeof(_route));
+        _routeValid = true;
+        strncpy(info.route, _route, sizeof(info.route) - 1);
+        info.route[sizeof(info.route) - 1] = 0;
+        logf("Saved route (%u): %s", _routeLen, _route[0] ? _route : "(straight)");
+    }
+
+    void rebuild() {
+        char *s = info.stack; size_t n = 0; s[0] = 0;
+        for (uint8_t i = 0; i < _sp; i++) {
+            Junction &J = _J[_st[i].j];
+            char o[4]; relOpts(J.open & ~(1 << J.parentDir), J.arr, o);
+            char t = '?';
+            if (_st[i].took < 4) t = "SRBL"[(_st[i].took - J.arr) & 3];
+            n += snprintf(s + n, sizeof(info.stack) - n, "#%u[%s>%c] ", _st[i].j, o, t);
+            if (n >= sizeof(info.stack)) { n = sizeof(info.stack) - 1; break; }
+        }
+        formatSteps(_steps, _nSteps, info.path, sizeof(info.path));
+        syncInfo();
+    }
+
+    void startSoftRamp() { _rampStartMs = millis(); }
+
+    float rampFrac() const {
+        if (DR_SOFT_START_MS <= 0 || _rampStartMs == 0) return 1.0f;
+        uint32_t elapsed = millis() - _rampStartMs;
+        if (elapsed >= (uint32_t)DR_SOFT_START_MS) return 1.0f;
+        return (float)elapsed / (float)DR_SOFT_START_MS;
+    }
+
+    int rampedSpeed(int targetSpd) const {
+        float frac = rampFrac();
+        if (frac >= 1.0f) return targetSpd;
+        int startPwm = min((int)DR_SOFT_START_MIN_PWM, targetSpd);
+        return startPwm + (int)roundf((targetSpd - startPwm) * frac);
+    }
+
+    void pidStep(const LineRead &lr, float dt, float distMm) {
+        int activeBase = _base;
+        float kdScale = 1.0f;
+
+        if (_justTurned && p.blankMm > 1.0f && distMm < p.blankMm) {
+            float frac = constrain(distMm / p.blankMm, 0.0f, 1.0f);
+            activeBase = _creep + (int)roundf((_base - _creep) * frac);
+            kdScale = 0.6f + 0.4f * frac;
+        }
+
+        float tFrac = rampFrac();
+        if (tFrac < 1.0f) {
+            activeBase = min(activeBase, rampedSpeed(activeBase));
+            kdScale *= (0.5f + 0.5f * tFrac);
+        }
+
+        if (lr.hasWhite) {
+            float err = lr.lineErr;
+            if (_firstSample) {
+                _lastErr = err;
+                _firstSample = false;
+            }
+            _integ = constrain(_integ + err * dt, -2500.0f, 2500.0f);
+            float d = (err - _lastErr) / max(dt / 0.004f, 0.25f);
+            _dFilt = 0.65f * _dFilt + 0.35f * (p.kd * kdScale) * d;
+            _lastErr = err;
+            info.err = err; info.pTerm = p.kp * err; info.iTerm = p.ki * _integ; info.dTerm = _dFilt;
+            _corr = info.pTerm + info.iTerm + info.dTerm;
+        } else {
+
+            if (!_firstSample && fabsf(_lastErr) > 350.0f) {
+                float mag = min(fabsf(_lastErr) * p.kp * 0.85f, 45.0f);
+                _corr = (_lastErr > 0.0f) ? mag : -mag;
+            } else {
+                _corr = 0.0f;
+            }
+            _firstSample = true;
+        }
+
+        int outCap = (tFrac < 1.0f) ? min(p.maxPwm, activeBase + 70) : p.maxPwm;
+        _m.setMotors(constrain((int)roundf(activeBase + _corr), -outCap, outCap),
+                     constrain((int)roundf(activeBase - _corr), -outCap, outCap));
+    }
+
+    void resetHold() {
+        _yawInteg = 0.0f;
+        _holdLastUs = micros();
+    }
+
+    void holdStep(float holdYaw, int spd) {
+        _imu.update(true);
+        uint32_t now = micros();
+        float dt = (_holdLastUs > 0) ? ((now - _holdLastUs) * 1e-6f) : 0.002f;
+        _holdLastUs = now;
+        if (dt <= 0.0f || dt > 0.05f) dt = 0.002f;
+        float err = holdYaw - _imu.yawDeg;
+        _yawInteg = constrain(_yawInteg + err * dt, -15.0f, 15.0f);
+        float c = constrain(err * p.yawKp + _yawInteg * DR_YAW_HOLD_KI, -45.0f, 45.0f);
+        _m.setMotors((int)roundf(spd + c), (int)roundf(spd - c));
+    }
+
+    bool verifyDeadEnd() {
+        _imu.update();
+        float holdYaw = _imu.yawDeg;
+        float startD  = _e.getDistAvg();
+        uint8_t nFollow = constrain(p.followSamples, (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES);
+
+        logf("Line lost -> checking %.0f mm ahead", (float)DR_DEAD_END_CHECK_MM);
+        resetHold(); startSoftRamp();
+        uint32_t t0 = millis();
+        bool foundLine = false;
+
+        while (!_c.abort && (millis() - t0 < (uint32_t)DR_DEAD_END_TIMEOUT_MS)) {
+            LineRead lr = _c.detectLine(nFollow, false);
+            float d = _e.getDistAvg(); info.segMm = d;
+            pump();
+            if (lr.hasWhite) {
+                foundLine = true;
+                break;
+            }
+            if (d - startD >= DR_DEAD_END_CHECK_MM) {
+                break;
+            }
+            if (_c.abort) break;
+            holdStep(holdYaw, rampedSpeed(_creep));
+        }
+
+        _m.brake();
+        if (_c.abort) return false;
+        if (foundLine) {
+            logf("Line resumed at +%.0f mm -> continuing", max(0.0f, _e.getDistAvg() - startD));
+            return false;
+        }
+        return true;
+    }
+
+    Ev follow(float minJuncMm = -1.0f, uint8_t allowSideMask = 3, float passSMm = -1.0f) {
+        _e.reset();
+        _c.resetJuncWindow();
+        _allWhiteStart = -1.0f; _allWhiteMiss = 0;
+        _integ = _lastErr = _dFilt = _corr = 0;
+        _firstSample = true;
+        if (!_rollingStart) startSoftRamp(); else _rampStartMs = 0;
+        _rollingStart = false;
+        uint32_t last = micros();
+        uint32_t stallMs = millis();
+        float stallD = 0.0f;
+        float lostStart = -1; uint8_t hit = 0;
+        float juncGateMm = (minJuncMm >= 0.0f) ? minJuncMm : p.blankMm;
+        _faultMsg[0] = 0;
+        while (!_c.abort) {
+            applyPending(); syncSpeeds();
+            uint8_t nFollow = constrain(p.followSamples, (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES);
+            float d = _e.getDistAvg(); info.segMm = d;
+            bool checkJunc = (allowSideMask != 0) && (d >= juncGateMm);
+            LineRead lr = _c.detectLine(nFollow, checkJunc);
+            uint32_t now = micros(); float dt = (now - last) * 1e-6f; last = now;
+            if (dt <= 0.0f) dt = 0.004f;
+            else if (dt > 0.25f) dt = 0.25f;
+            d = _e.getDistAvg(); info.segMm = d;
+            pump();
+            if (fabsf(d - stallD) >= DR_STALL_MIN_MM) { stallD = d; stallMs = millis(); }
+            else if (millis() - stallMs >= (uint32_t)DR_STALL_TIMEOUT_MS) {
+                _m.brake(); strcpy(_faultMsg, "ERR: Wheel stall in follow"); return EV_FAULT;
+            }
+            if (d >= DR_MAX_SEG_MM) {
+                _m.brake(); strcpy(_faultMsg, "ERR: Segment runaway limit"); return EV_FAULT;
+            }
+            if (lr.whiteCount > DR_END_BOX_GT_WHITE) {
+                _allWhiteMiss = 0;
+                if (_allWhiteStart < 0.0f) _allWhiteStart = d;
+                if (d - _allWhiteStart >= p.endBoxMm) { _m.brake(); return EV_END; }
+            } else if (_allWhiteStart >= 0.0f) {
+                if (++_allWhiteMiss >= DR_END_BOX_MISS_TOL) { _allWhiteStart = -1.0f; _allWhiteMiss = 0; }
+            }
+            if (d >= p.blankMm) {
+                _justTurned = false;
+                bool insideWhiteBox = (_allWhiteStart >= 0.0f) && ((d - _allWhiteStart) >= 45.0f);
+                if (!insideWhiteBox && allowSideMask != 0 && d >= juncGateMm) {
+                    static constexpr uint8_t MID4_MASK = 0x3C;
+                    uint8_t midWhite = (uint8_t)__builtin_popcount(lr.juncWhiteMask & MID4_MASK);
+                    bool midOk = lr.juncReady && (midWhite >= JUNC_MID_MIN_WHITE);
+                    bool L = ((allowSideMask & 1) != 0) && midOk && lr.juncL;
+                    bool R = ((allowSideMask & 2) != 0) && midOk && lr.juncR;
+                    if (L || R) {
+                    if (hit == 0) { _trigL = L; _trigR = R; }
+                    else          { _trigL |= L; _trigR |= R; }
+                    if (++hit >= JUNC_TRIGGER_HITS) {
+                        _d0 = d;
+                        snapshotRollingWindow(_trigL && _trigR ? "JUNC LR" : (_trigL ? "JUNC L" : "JUNC R"), true);
+                        return EV_JUNC;
+                    }
+                    } else {
+                        hit = 0; _trigL = false; _trigR = false;
+                    }
+                } else {
+                    hit = 0; _trigL = false; _trigR = false;
+                }
+
+                if (passSMm > 0.0f && d >= passSMm && _allWhiteStart < 0.0f) {
+                    return EV_PASS_S;
+                }
+                if (lr.whiteCount == 0) {
+                    if (lostStart < 0) lostStart = d;
+                    else if (d - lostStart >= p.deadEndMm) {
+                        if (verifyDeadEnd()) { _m.brake(); return EV_LOST; }
+                        if (_c.abort) break;
+
+                        _c.resetJuncWindow();
+                        juncGateMm = max(juncGateMm, _e.getDistAvg() + p.blankMm);
+                        lostStart = -1;
+                        hit = 0; _trigL = false; _trigR = false;
+                        _integ = 0.0f; _firstSample = true; _dFilt = 0.0f; _corr = 0.0f;
+                        startSoftRamp();
+                        stallD = _e.getDistAvg(); stallMs = millis();
+                        last = micros();
+                        continue;
+                    }
+                } else lostStart = -1;
+            }
+            if (_c.abort) break;
+            pidStep(lr, dt, d);
+        }
+        _m.brake();
+        return EV_ABORT;
+    }
+
+    int crawl(bool &L, bool &S, bool &R, bool fastStraight = false) {
+        L = _trigL; R = _trigR; S = false;
+        _imu.update(true);
+        float hold   = _imu.yawDeg;
+        float allStart = _allWhiteStart;
+        uint8_t allMiss = _allWhiteMiss;
+        float decide = min(p.decideMm, p.moveMm);
+        float move   = max(p.moveMm, decide);
+        uint8_t nJunc = constrain(p.juncSamples, (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES);
+        bool decided = false;
+        int  crawlSpd = fastStraight ? _base : _creep;
+        resetHold();
+        uint32_t crawlT0 = millis(), stallMs = crawlT0;
+        float stallD = _e.getDistAvg();
+        _faultMsg[0] = 0;
+        while (!_c.abort) {
+            float d = _e.getDistAvg(); info.segMm = d;
+            LineRead lr = _c.detectLine(nJunc, d <= _d0 + JUNC_CRAWL_LR_MM);
+            d = _e.getDistAvg(); info.segMm = d;
+            pump();
+            if (fabsf(d - stallD) >= DR_STALL_MIN_MM) { stallD = d; stallMs = millis(); }
+            else if (millis() - stallMs >= (uint32_t)DR_STALL_TIMEOUT_MS) {
+                _m.brake(); strcpy(_faultMsg, "ERR: Wheel stall in crawl"); return 4;
+            }
+            if (millis() - crawlT0 >= (uint32_t)DR_CRAWL_TIMEOUT_MS) {
+                _m.brake(); strcpy(_faultMsg, "ERR: Crawl timeout"); return 4;
+            }
+            if (d <= _d0 + JUNC_CRAWL_LR_MM) {
+                L |= lr.juncL;
+                R |= lr.juncR;
+            }
+            if (lr.whiteCount > DR_END_BOX_GT_WHITE) {
+                allMiss = 0;
+                if (allStart < 0.0f) allStart = d;
+                if (d - allStart >= p.endBoxMm) { _m.brake(); return 1; }
+            } else if (allStart >= 0.0f) {
+                if (++allMiss >= DR_END_BOX_MISS_TOL) { allStart = -1.0f; allMiss = 0; }
+            }
+            if (d >= _d0 + decide) {
+                S |= wh(lr, 3) || wh(lr, 4);
+                decided = true;
+            }
+
+            if (decided && d >= _d0 + move && allStart < 0.0f) {
+                if (!fastStraight) _m.brake();
+                return 0;
+            }
+            if (_c.abort) break;
+            holdStep(hold, crawlSpd);
+        }
+        _m.brake();
+        return 2;
+    }
+
+    enum TurnRes : uint8_t { TURN_OK, TURN_NO_LINE, TURN_FAIL };
+
+    TurnRes tryTurnTo(uint8_t dir, bool allowRevert = true, bool hasOrigLine = false) {
+        int r = (dir - _hdg) & 3;
+        if (r != 0) {
+            if (_c.abort) return TURN_FAIL;
+            _m.brake(); delay(20);
+            if (_c.abort) return TURN_FAIL;
+            bool ok;
+            uint8_t prevTakeover = _c.takeoverSamples;
+            _c.takeoverSamples = constrain(p.takeoverSamples, (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES);
+            if (r == 1)      ok = _c.turn90ToLine(TURN_RIGHT, min(p.turnStartDeg, 88.0f), p.turnSpeed);
+            else if (r == 3) ok = _c.turn90ToLine(TURN_LEFT,  min(p.turnStartDeg, 88.0f), p.turnSpeed);
+            else             ok = _c.turnToLine(TURN_RIGHT, 180.0f, min(p.uTurnStartDeg, 175.0f), p.turnSpeed);
+            _c.takeoverSamples = prevTakeover;
+            if (_c.abort) return TURN_FAIL;
+            if (!ok) {
+                if (allowRevert && (r == 1 || r == 3)) {
+                    float turnedDeg = _imu.yawDeg;
+                    logf("Fake %s (no line) -> reverting %.0f deg", (r == 1) ? "RIGHT" : "LEFT", fabsf(turnedDeg));
+                    _m.brake(); delay(15);
+                    if (_c.abort) return TURN_FAIL;
+                    _c.revertTurnToLine(turnedDeg, hasOrigLine, p.turnSpeed);
+                    _m.brake(); delay(10);
+                    if (_c.abort) return TURN_FAIL;
+                    return TURN_NO_LINE;
+                }
+                fail("Turn failed: new line not found");
+                return TURN_FAIL;
+            }
+            _m.brake(); delay(5);
+            if (_c.abort) return TURN_FAIL;
+            _e.reset();
+            _justTurned = true;
+        }
+        _hdg = dir; syncInfo();
+        return TURN_OK;
+    }
+
+    bool turnTo(uint8_t dir) {
+        return tryTurnTo(dir, false) == TURN_OK;
+    }
+
+    bool deadEndUTurn() {
+        if (_c.abort) return false;
+        _m.brake(); delay(20);
+        if (_c.abort) return false;
+
+        if (!_c.turnIMU(TURN_RIGHT, 180.0f, p.turnSpeed)) {
+            if (_c.abort) return false;
+            return fail("Dead-end 180 turn failed");
+        }
+        _m.brake(); delay(5);
+        if (_c.abort) return false;
+        _e.reset();
+        _carryMm = 0.0f;
+
+        _hdg = (_hdg + 2) & 3;
+        _justTurned = true;
+        syncInfo();
+
+        _imu.update();
+        float holdYaw = _imu.yawDeg;
+        float startD  = _e.getDistAvg();
+        float maxBack = DR_DEAD_END_CHECK_MM + p.deadEndMm + 80.0f;
+        uint8_t nFollow = constrain(p.followSamples, (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES);
+        resetHold();
+        startSoftRamp();
+        uint32_t t0 = millis();
+        while (!_c.abort && (millis() - t0 < (uint32_t)DR_DEAD_END_TIMEOUT_MS)) {
+            LineRead lr = _c.detectLine(nFollow, false);
+            pump();
+            if (lr.hasWhite) {
+                return true;
+            }
+            if (_e.getDistAvg() - startD >= maxBack) {
+                break;
+            }
+            if (_c.abort) break;
+            holdStep(holdYaw, rampedSpeed(_creep));
+        }
+        _m.brake();
+        if (_c.abort) return false;
+        return fail("Dead-end U-turn: line not reacquired");
+    }
+
+    int pick(uint8_t m) {
+        const uint8_t o[3] = { 3, 0, 1 };
+        for (uint8_t k = 0; k < 3; k++) { int d = (_hdg + o[k]) & 3; if ((m >> d) & 1) return d; }
+        return -1;
+    }
+
+    int findJ(int x, int y, uint8_t back) {
+        int best = -1; float bd = p.matchTolMm + 1, near = 1e9f; int nearId = -1;
+        for (uint8_t i = 0; i < _nJ; i++) {
+            if (!((_J[i].open >> back) & 1)) continue;
+            float d = abs(_J[i].x - x) + abs(_J[i].y - y);
+            if (d < near) { near = d; nearId = i; }
+            if (d < bd) { bd = d; best = i; }
+        }
+        if (best >= 0) logf("Matched existing Node #%d (%.0f mm away)", best, bd);
+        return best;
+    }
+
+    bool node(float seg, uint16_t detMm, bool L, bool S, bool R) {
+        static const int8_t DX[4] = { 0, 1, 0, -1 }, DY[4] = { -1, 0, 1, 0 };
+        uint8_t back = (_hdg + 2) & 3;
+        if (!_retreat) { _px += DX[_hdg] * (int)seg; _py += DY[_hdg] * (int)seg; }
+
+        int  j = -1;
+        bool createdNew = false;
+
+        for (uint8_t attempt = 0; attempt < 4; attempt++) {
+            uint8_t seen = (L ? 1 << ((_hdg + 3) & 3) : 0) | (S ? 1 << _hdg : 0) | (R ? 1 << ((_hdg + 1) & 3) : 0);
+            int n = (int)L + (int)S + (int)R;
+
+            if (j < 0) {
+                if (n == 0) {
+                    logf("No exits -> U-turn");
+                    _retreat = true; _carryMm = 0.0f; syncInfo();
+                    return turnTo(back);
+                }
+                if (n == 1) {
+                    int d = 0; while (!((seen >> d) & 1)) d++;
+                    char o[4]; relOpts(seen, _hdg, o);
+                    logf("Corner %s (det %u mm, seg %.0f mm)", o, (unsigned)detMm, seg);
+                    syncInfo();
+                    uint8_t prevHdg = _hdg;
+                    TurnRes tr = tryTurnTo((uint8_t)d, true, true);
+                    if (tr == TURN_OK) {
+                        if (d == prevHdg) {
+
+                            _carryMm += seg;
+                        } else {
+                            if (!_retreat) {
+                                appendStep((d == ((prevHdg + 3) & 3)) ? 'L' : 'R', detMm);
+                                rebuild();
+                            }
+                            _carryMm = 0.0f;
+                        }
+                        return true;
+                    }
+                    if (tr == TURN_NO_LINE) {
+
+                        if (d == ((_hdg + 3) & 3)) L = false;
+                        else if (d == ((_hdg + 1) & 3)) R = false;
+                        LineRead chk = _c.detectLine(constrain(p.takeoverSamples, (uint8_t)1, (uint8_t)CTRL_MAX_SAMPLES), false);
+                        if (_c.isValidTurn90Line(chk)) S = true;
+                        logf("Removed false %s from detection%s", o, S ? " -> resuming Straight" : "");
+                        continue;
+                    }
+                    return false;
+                }
+
+                char o[4]; relOpts(seen, _hdg, o);
+                if (_retreat && _sp > 0) {
+                    j = _st[_sp - 1].j; _px = _J[j].x; _py = _J[j].y;
+
+                    _nSteps = _st[_sp - 1].stepIdx;
+                    _carryMm = 0.0f;
+                    logf("Backtracked to Node #%d (exits: %s)", j, o);
+                } else {
+                    j = findJ(_px, _py, back);
+                    if (j >= 0) {
+                        _J[j].tried |= 1 << back;
+                        logf("Loop hit Node #%d -> U-turn", j);
+                        snprintf(info.junc, sizeof(info.junc), "#%d known (loop) | pos %d,%d", j, _px, _py);
+                        _retreat = true; _carryMm = 0.0f; syncInfo();
+                        return turnTo(back);
+                    }
+                    if (_nJ >= DR_MAX_J) return fail("Junction memory full");
+                    j = _nJ++;
+                    createdNew = true;
+                    _J[j] = { (int16_t)_px, (int16_t)_py, (uint8_t)(seen | (1 << back)), (uint8_t)(1 << back), back, _hdg };
+                    _st[_sp++] = { (uint8_t)j, 255, _nSteps, detMm };
+                    logf("New %s Node #%d (exits: %s, det %u mm)", n == 3 ? "+" : "T", j, o, (unsigned)detMm);
+                    snprintf(info.junc, sizeof(info.junc), "#%d %s opts=%s | det %umm | pos %d,%d", j, n == 3 ? "+" : "T", o, (unsigned)detMm, _px, _py);
+                }
+            }
+
+            uint8_t untried = _J[j].open & ~_J[j].tried;
+            int dir = pick(untried);
+            if (dir >= 0) {
+                uint8_t prevTried   = _J[j].tried;
+                uint8_t prevTook    = _st[_sp - 1].took;
+                bool    prevRetreat = _retreat;
+                _J[j].tried |= 1 << dir;
+                _st[_sp - 1].took = (uint8_t)dir;
+                _retreat = false;
+                logf("Node #%d -> go %s", j, dirWord((dir - _hdg) & 3));
+
+                uint8_t prevHdg = _hdg;
+                bool hasStraightAhead = S || ((_J[j].open >> _hdg) & 1);
+                TurnRes tr = tryTurnTo((uint8_t)dir, true, hasStraightAhead);
+                if (tr == TURN_OK) {
+                    char mv = "SRBL"[(dir - _J[j].arr) & 3];
+                    _nSteps = _st[_sp - 1].stepIdx;
+                    appendStep(mv, _st[_sp - 1].arrDistMm);
+                    _carryMm = 0.0f;
+                    if (((dir - prevHdg) & 3) == 0) _e.reset();
+                    rebuild();
+                    return true;
+                }
+                if (tr == TURN_NO_LINE) {
+
+                    uint8_t bit = (uint8_t)(1U << dir);
+                    _J[j].open  &= (uint8_t)~bit;
+                    _J[j].tried  = (uint8_t)(prevTried & ~bit);
+                    _st[_sp - 1].took = prevTook;
+                    _retreat = prevRetreat;
+                    if (dir == ((_hdg + 3) & 3)) L = false;
+                    else if (dir == ((_hdg + 1) & 3)) R = false;
+                    logf("Removed false %s from Node #%d", dirWord((dir - _hdg) & 3), j);
+
+                    uint8_t fwdOpen = (uint8_t)(_J[j].open & ~(1U << back));
+                    if (createdNew && __builtin_popcount(fwdOpen) <= 1) {
+                        _nSteps = _st[_sp - 1].stepIdx;
+                        _sp--;
+                        _nJ--;
+                        j = -1;
+                        createdNew = false;
+                        logf("False split undone -> continuing");
+                    }
+                    rebuild();
+                    continue;
+                }
+                return false;
+            }
+            if (_sp <= 1) { rebuild(); logf("Maze fully explored, no goal found"); return finish(DR_EXHAUSTED, "Explored everything - END not found"); }
+            uint8_t pd = _J[j].parentDir;
+            _nSteps = _st[_sp - 1].stepIdx;
+            _sp--; _retreat = true; _carryMm = 0.0f;
+            logf("Node #%d done -> backtracking", j);
+            rebuild();
+            return turnTo(pd);
+        }
+        return fail("Junction recovery failed");
+    }
+};
+
+============================================================
+FILE: dryRun/dryRun.ino
+============================================================
+#include <WiFi.h>
+#include <Preferences.h>
+#include "dryRun.h"
+#if WIFI_ENABLED
+  #include <WebServer.h>
+#endif
+
+#define WIFI_AP_SSID  "LMS_PROJECTX_AP"
+#define WIFI_AP_PASS  "projectx123"
+#define LED_PIN       2
+
+IMU       imu;
+Motors    motors;
+Sensors   sensors;
+Encoders  enc;
+Control   ctrl(imu, motors, sensors);
+DryRun    dry(imu, motors, sensors, enc, ctrl);
+#if WIFI_ENABLED
+WebServer server(80);
+#endif
+
+portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+SemaphoreHandle_t snapMx;
+Preferences prefs;
+#define BTN_PIN 5
+uint8_t stage = 0;
+struct Snap {
+    DryInfo info;
+    float yaw, gz;
+    uint8_t mask, jmask, winCnt;
+    uint16_t vals[IR_SENSOR_COUNT], jvals[IR_SENSOR_COUNT];
+    uint16_t raw[IR_SENSOR_COUNT], cmin[IR_SENSOR_COUNT], cmax[IR_SENSOR_COUNT];
+    float jconfL, jconfR;
+    int pwmL, pwmR;
+    DryRun::SampleTrace trace;
+};
+Snap snap;
+volatile uint8_t job  = 0;
+volatile bool    busy = false;
+bool imuReady = false;
+
+void publish() {
+    if (busy && digitalRead(BTN_PIN) == LOW) dry.emergencyStop();
+    if (!snapMx || xSemaphoreTake(snapMx, pdMS_TO_TICKS(5)) != pdTRUE) return;
+    snap.info = dry.info;
+    snap.yaw  = imu.yawDeg;  snap.gz = imu.gyroZ;
+    snap.mask   = ctrl.lastLine.whiteMask;
+    snap.jmask  = ctrl.lastLine.juncWhiteMask;
+    snap.winCnt = ctrl.getWinCount();
+    snap.jconfL = ctrl.lastLine.juncConfL;
+    snap.jconfR = ctrl.lastLine.juncConfR;
+    memcpy(snap.vals,  ctrl.lastLine.avgVal,  sizeof(snap.vals));
+    memcpy(snap.jvals, ctrl.lastLine.juncAvg, sizeof(snap.jvals));
+    memcpy(snap.raw,   sensors.raw,           sizeof(snap.raw));
+    memcpy(snap.cmin,  sensors.calMin,        sizeof(snap.cmin));
+    memcpy(snap.cmax,  sensors.calMax,        sizeof(snap.cmax));
+    snap.pwmL = motors.pwmL; snap.pwmR = motors.pwmR; snap.trace = dry.trace;
+    xSemaphoreGive(snapMx);
+}
+
+#if WIFI_ENABLED
+static const char PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>ProjectX Dry Run</title>
+<style>
+:root{--bg:#060a12;--card:#0e1626;--sub:#090f1b;--bdr:#1e2d4a;--txt:#e6eef8;--mut:#8395b4;--cy:#00e5ff;--gn:#00e676;--rd:#ff3b5c;--am:#ffab00;--pu:#a78bfa}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);padding:12px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:760px;display:flex;flex-direction:column;gap:12px}
+.estop{width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff2a54,#d90429);color:#fff;font-size:15px;font-weight:800;letter-spacing:.8px;cursor:pointer;box-shadow:0 4px 18px rgba(255,42,84,.35)}
+.estop:active{transform:scale(.99)}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.hdr h3{font-size:12px;letter-spacing:.7px;color:var(--cy);text-transform:uppercase}
+.pill{font:700 11px ui-monospace,monospace;padding:4px 10px;border-radius:99px;background:#16223a;color:var(--mut);border:1px solid var(--bdr)}
+.pill.run{background:rgba(0,229,255,.15);color:var(--cy);border-color:rgba(0,229,255,.4)}
+.pill.ok{background:rgba(0,230,118,.15);color:var(--gn);border-color:rgba(0,230,118,.4)}
+.pill.warn{background:rgba(255,171,0,.15);color:var(--am);border-color:rgba(255,171,0,.4)}
+.pill.err{background:rgba(255,59,92,.18);color:var(--rd);border-color:rgba(255,59,92,.45)}
+.st-msg{font:600 13px ui-monospace,monospace;color:var(--txt);background:var(--sub);border:1px solid var(--bdr);border-radius:9px;padding:9px 11px;margin-bottom:10px}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+button.act{border:1px solid var(--bdr);border-radius:10px;padding:10px 8px;font-size:12px;font-weight:700;cursor:pointer;background:#142038;color:var(--txt);transition:.12s}
+button.act:hover{border-color:var(--cy)}
+button.act:active{transform:scale(.98)}
+button.go{background:var(--cy);color:#060a12;border-color:var(--cy)}
+button.replay{background:rgba(0,230,118,.16);color:var(--gn);border-color:rgba(0,230,118,.45)}
+button.cal{background:rgba(255,171,0,.14);color:var(--am);border-color:rgba(255,171,0,.4)}
+button.rst{background:rgba(167,139,250,.14);color:var(--pu);border-color:rgba(167,139,250,.4)}
+button.rbt{background:rgba(255,59,92,.12);color:#ff8fa3;border-color:rgba(255,59,92,.35)}
+.sensors{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+@media(max-width:600px){.sensors{grid-template-columns:repeat(4,1fr)}}
+.sbox{background:var(--sub);border:1px solid var(--bdr);border-radius:9px;padding:7px 3px;text-align:center;font:700 11px ui-monospace,monospace;transition:.08s}
+.sbox.W{background:#f2f6ff;color:#060a12;border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.2)}
+.sbox.B{background:#090f1b;color:var(--mut)}
+.sbox .idx{font-size:9px;opacity:.75}
+.sbox .clr{font-size:13px;margin:2px 0}
+.sbox .val{font-size:10px;opacity:.95}
+.sbox .meta{font-size:8.5px;font-weight:600;opacity:.78;margin-top:3px;line-height:1.3;border-top:1px solid rgba(131,149,180,.22);padding-top:3px}
+.sbox.W .meta{border-top-color:rgba(6,10,18,.18)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.kpi{background:var(--sub);border:1px solid var(--bdr);border-radius:9px;padding:8px 10px}
+.kpi span{display:block;font-size:10px;color:var(--mut);text-transform:uppercase}
+.kpi b{font:700 13px ui-monospace,monospace;color:var(--txt)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.box{background:var(--sub);border:1px solid var(--bdr);border-radius:9px;padding:9px 10px}
+.box label{display:block;font-size:10px;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+.box pre{font:12px ui-monospace,monospace;white-space:pre-wrap;color:#dce8fa;word-break:break-word}
+.log{max-height:175px;overflow-y:auto;background:var(--sub);border:1px solid var(--bdr);border-radius:9px;padding:9px 10px;font:11px/1.5 ui-monospace,monospace;color:#b8c9e6}
+.slist{max-height:190px;overflow-y:auto;background:var(--sub);border:1px solid var(--bdr);border-radius:9px;padding:9px 10px;font:11px/1.5 ui-monospace,monospace;color:#9ef6ff}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.pf{background:var(--sub);border:1px solid var(--bdr);border-radius:8px;padding:6px 8px}
+.pf label{display:block;font-size:10px;color:var(--mut);margin-bottom:3px}
+.pf input{width:100%;background:#0e1626;border:1px solid var(--bdr);border-radius:6px;color:var(--txt);padding:5px 7px;font:600 12px ui-monospace,monospace}
+</style></head><body>
+<div class="wrap">
+  <button class="estop" onclick="es()">EMERGENCY STOP (SPACEBAR)</button>
+
+  <div class="card">
+    <div class="hdr">
+      <h3>Mission Control</h3>
+      <span id="stPill" class="pill">IDLE</span>
+    </div>
+    <div id="stMsg" class="st-msg">Idle</div>
+    <div class="btns">
+      <button class="act go" onclick="f('/start')">START DRY RUN</button>
+      <button class="act replay" onclick="f('/run')">ACTUAL RUN</button>
+      <button class="act cal" onclick="f('/cal')">CALIBRATE IR (&plusmn;45&deg; &times;2)</button>
+      <button class="act cal" onclick="f('/imucal')">CALIBRATE IMU</button>
+      <button class="act rst" onclick="f('/reset')">RESET RUN</button>
+      <button class="act rbt" onclick="if(confirm('Reboot ESP32 now?'))f('/reboot')">REBOOT ESP32</button>
+      <button class="act" onclick="f('/samples').then(()=>setTimeout(lt,150))">CAPTURE SAMPLES</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hdr">
+      <h3>IR Array (S0 .. S7)</h3>
+      <span id="wbPill" class="pill">W:0 B:8</span>
+    </div>
+    <div class="sensors" id="sn"></div>
+  </div>
+
+  <div class="card">
+    <div class="hdr">
+      <h3>Live Telemetry</h3>
+      <span id="rtPill" class="pill">FORWARD</span>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+  <div class="card">
+    <div class="hdr"><h3>Maze Exploration State</h3></div>
+    <div class="grid2">
+      <div class="box"><label>Last Junction</label><pre id="jn">--</pre></div>
+      <div class="box"><label>Stored Replay Route</label><pre id="ro">(none)</pre></div>
+      <div class="box"><label>DFS Stack (id[opts&gt;took])</label><pre id="sk">(empty)</pre></div>
+      <div class="box"><label>Current Path (LSRB)</label><pre id="pa">(empty)</pre></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hdr"><h3>Event Log (Newest First)</h3></div>
+    <div class="log" id="lg"></div>
+  </div>
+  <div class="card">
+    <div class="hdr">
+      <h3>Rolling / Captured Samples &amp; Time</h3>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span id="smMeta" class="pill">0 smpl</span>
+        <button class="act" onclick="f('/samples').then(()=>setTimeout(lt,150))" style="padding:4px 9px;font-size:11px">BURST</button>
+        <button class="act" onclick="f('/live').then(()=>setTimeout(lt,120))" style="padding:4px 9px;font-size:11px">LIVE</button>
+      </div>
+    </div>
+    <div id="winAvg" class="st-msg" style="font-size:11px;margin-bottom:8px">Win Avg: --</div>
+    <div class="slist" id="smList">(waiting for samples...)</div>
+  </div>
+
+  <div class="card">
+    <div class="hdr">
+      <h3>PID &amp; Maze Parameters</h3>
+      <div>
+        <button class="act" onclick="ap()" style="padding:6px 12px">APPLY</button>
+        <button class="act go" onclick="sv()" style="padding:6px 12px">SAVE TO FLASH</button>
+      </div>
+    </div>
+    <div class="pgrid" id="pr"></div>
+  </div>
+</div>
+
+<script>
+const $=i=>document.getElementById(i);
+const SN=['IDLE','CALIB','RUNNING','DONE','EXHAUSTED','E-STOP','ERROR'];
+const SC=['','warn','run','ok','warn','err','err'];
+const K=[
+  ['kp','Kp'],['ki','Ki'],['kd','Kd'],
+  ['base','Base PWM'],['creep','Creep PWM'],['turn','Turn PWM'],['ct','Cal Turn PWM'],
+  ['run','Replay PWM'],['rc','Replay Creep'],
+  ['dec','Decide (mm)'],['mov','Axle Move (mm)'],
+  ['ts','90° IR Start'],['uts','180° IR Start'],
+  ['end','End Box (mm)'],['dead','Dead End (mm)'],
+  ['yk','Yaw Hold Kp'],['mt','Loop Tol (mm)'],
+  ['fs','Follow Smpl'],['tos','Takeover Smpl'],
+  ['js','Junc Smpl'],['cs','Cal Smpl'],['ws','Win Smpl'],['to','IR Timeout (us)']
+];
+$('sn').innerHTML=Array.from({length:8},(_,i)=>`<div class="sbox B"><div class="idx">S${i}</div><div class="clr">B</div><div class="val">---</div><div class="meta"><div>R:---</div><div>m:---</div><div>M:---</div></div></div>`).join('');
+$('pr').innerHTML=K.map(k=>`<div class="pf"><label>${k[1]}</label><input id="p_${k[0]}" step="any"></div>`).join('');
+
+const f=u=>fetch(u).catch(()=>{});
+const es=()=>f('/estop');
+function ap(){return fetch('/set?'+K.map(k=>k[0]+'='+encodeURIComponent($('p_'+k[0]).value)).join('&')).then(lp).catch(()=>{})}
+function sv(){ap().then(()=>f('/save'))}
+function lp(){fetch('/params').then(r=>r.json()).then(p=>K.forEach(k=>$('p_'+k[0]).value=p[k[0]]))}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();es();}
+});
+
+async function u(){
+  try{
+    const s=await(await fetch('/state')).json();
+    const pill=$('stPill');
+    pill.textContent=SN[s.st]||'IDLE';
+    pill.className='pill '+(SC[s.st]||'');
+    $('stMsg').textContent=s.msg;
+
+    let wc=0;
+    const b=$('sn').children;
+    for(let i=0;i<8;i++){
+      if(s.c[i]==='W')wc++;
+      b[i].className='sbox '+s.c[i];
+      b[i].children[1].textContent=s.c[i];
+      b[i].children[2].textContent='N:'+s.v[i];
+      const m=b[i].children[3].children;
+      m[0].textContent='R:'+s.r[i];
+      m[1].textContent='m:'+s.mn[i];
+      m[2].textContent='M:'+s.mx[i];
+    }
+    $('wbPill').textContent=`W:${wc} B:${8-wc}`;
+
+    const rtp=$('rtPill');
+    rtp.textContent=s.rt?'BACKTRACKING':'EXPLORING';
+    rtp.className='pill '+(s.rt?'warn':'run');
+
+    $('kpis').innerHTML=[
+      ['Yaw / GyroZ',`${s.yaw}° / ${s.gz}`],
+      ['Heading / Pos',`H${s.hdg} (${s.px}, ${s.py})`],
+      ['Segment',`${s.seg} mm`],
+      ['Motor PWM',`${s.pl} / ${s.pr}`],
+      ['Line Error',`${s.err}`],
+      ['PID (P/I/D)',`${s.pt} / ${s.it} / ${s.dt}`],
+      ['Nodes / Stack',`${s.nj} / ${s.sp}`]
+    ].map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+
+    $('jn').textContent=s.jn||'--';
+    $('sk').textContent=s.sk||'(empty)';
+    $('pa').textContent=s.pa||'(empty)';
+    $('ro').textContent=s.ro||'(none)';
+    $('lg').innerHTML=s.lg.map(l=>`<div>${l.replace(/</g,'&lt;')}</div>`).join('');
+    $('winAvg').textContent=`Win(${s.wc}) Avg: [${(s.jv||[]).join(', ')}] | Conf L:${s.cl} R:${s.cr}`;
+    if(s.smSeq!==lastSmSeq){lastSmSeq=s.smSeq;lt();}
+  }catch(e){}
+  setTimeout(u,80);
+}
+let lastSmSeq=-1;
+async function lt(){
+  try{
+    const d=await(await fetch('/trace')).json();
+    const sm=d.sm||[];
+    const hz=d.tot>0?Math.round((sm.length*1000)/d.tot):0;
+    $('smMeta').textContent=`${d.tag||'LIVE'} | ${sm.length} smpl | ${d.tot}ms (${hz}Hz)`;
+    $('smList').innerHTML=sm.length?sm.map(x=>`<div>#${String(x.i).padStart(2,'0')} +${x.t}ms : [${x.v.join(', ')}]</div>`).join(''):'(no samples yet)';
+  }catch(e){}
+}
+lp();u();lt();
+</script></body></html>)HTML";
+
+static void esc(String &o, const char *s) { for (; *s; s++) o += (*s == '"' || *s == '\\' || *s < 32) ? ' ' : *s; }
+
+static float argFloat(const char *name, float cur, float lo, float hi) {
+    if (!server.hasArg(name)) return cur;
+    String v = server.arg(name); v.trim();
+    if (v.length() == 0) return cur;
+    return constrain(v.toFloat(), lo, hi);
+}
+
+static int argInt(const char *name, int cur, int lo, int hi) {
+    if (!server.hasArg(name)) return cur;
+    String v = server.arg(name); v.trim();
+    if (v.length() == 0) return cur;
+    return constrain(v.toInt(), lo, hi);
+}
+
+void handleState() {
+    Snap s;
+    if (!snapMx || xSemaphoreTake(snapMx, pdMS_TO_TICKS(50)) != pdTRUE) { server.send(503, "text/plain", "busy"); return; }
+    s = snap; xSemaphoreGive(snapMx);
+    const DryInfo &i = s.info;
+    String j; j.reserve(8192);
+    j += "{\"st\":"; j += (int)i.state;
+    j += ",\"msg\":\""; esc(j, i.status);
+    j += "\",\"yaw\":"; j += String(s.yaw, 1);
+    j += ",\"gz\":";    j += String(s.gz, 1);
+    j += ",\"hdg\":";   j += i.hdg;
+    j += ",\"rt\":";    j += i.retreat ? 1 : 0;
+    j += ",\"px\":";    j += i.px;
+    j += ",\"py\":";    j += i.py;
+    j += ",\"seg\":";   j += String(i.segMm, 0);
+    j += ",\"pl\":";    j += s.pwmL;
+    j += ",\"pr\":";    j += s.pwmR;
+    j += ",\"err\":";   j += String(i.err, 0);
+    j += ",\"pt\":";    j += String(i.pTerm, 1);
+    j += ",\"it\":";    j += String(i.iTerm, 1);
+    j += ",\"dt\":";    j += String(i.dTerm, 1);
+    j += ",\"nj\":";    j += i.nJ;
+    j += ",\"sp\":";    j += i.sp;
+    j += ",\"c\":[";
+    for (uint8_t k = 0; k < IR_SENSOR_COUNT; k++) { if (k) j += ","; j += ((s.mask >> k) & 1) ? "\"W\"" : "\"B\""; }
+    j += "],\"v\":[";
+    for (uint8_t k = 0; k < IR_SENSOR_COUNT; k++) { if (k) j += ","; j += s.vals[k]; }
+    j += "],\"r\":[";
+    for (uint8_t k = 0; k < IR_SENSOR_COUNT; k++) { if (k) j += ","; j += s.raw[k]; }
+    j += "],\"mn\":[";
+    for (uint8_t k = 0; k < IR_SENSOR_COUNT; k++) { if (k) j += ","; j += s.cmin[k]; }
+    j += "],\"mx\":[";
+    for (uint8_t k = 0; k < IR_SENSOR_COUNT; k++) { if (k) j += ","; j += s.cmax[k]; }
+    j += "],\"jn\":\""; esc(j, i.junc);
+    j += "\",\"sk\":\""; esc(j, i.stack);
+    j += "\",\"pa\":\""; esc(j, i.path);
+    j += "\",\"ro\":\""; esc(j, i.route);
+    j += "\",\"wc\":"; j += (int)s.winCnt;
+    j += ",\"cl\":";   j += String(s.jconfL, 0);
+    j += ",\"cr\":";   j += String(s.jconfR, 0);
+    j += ",\"jv\":[";
+    for (uint8_t k = 0; k < IR_SENSOR_COUNT; k++) { if (k) j += ","; j += s.jvals[k]; }
+    j += "],\"smSeq\":"; j += (unsigned int)s.trace.seq;
+    j += ",\"lg\":[";
+    for (int k = 0; k < DR_LOG_N && k < i.logSeq; k++) {
+        if (k) j += ",";
+        j += "\""; esc(j, i.log[(i.logSeq - 1 - k) % DR_LOG_N]); j += "\"";
+    }
+    j += "]}";
+    server.send(200, "application/json", j);
+}
+
+void handleTrace() {
+    Snap s;
+    if (!snapMx || xSemaphoreTake(snapMx, pdMS_TO_TICKS(50)) != pdTRUE) { server.send(503, "text/plain", "busy"); return; }
+    s = snap; xSemaphoreGive(snapMx);
+    String j; j.reserve(4800);
+    j += "{\"seq\":"; j += (unsigned int)s.trace.seq;
+    j += ",\"tag\":\""; esc(j, s.trace.tag);
+    j += "\",\"tot\":"; j += String(s.trace.totalUs / 1000.0f, 2);
+    j += ",\"sm\":[";
+    uint8_t scnt = min(s.trace.count, (uint8_t)CTRL_MAX_JUNC_WIN);
+    for (uint8_t k = 0; k < scnt; k++) {
+        if (k) j += ",";
+        j += "{\"i\":"; j += (int)(k + 1);
+        j += ",\"t\":"; j += String(s.trace.timeMs[k], 2);
+        j += ",\"v\":[";
+        for (uint8_t c = 0; c < IR_SENSOR_COUNT; c++) { if (c) j += ","; j += s.trace.val[k][c]; }
+        j += "]}";
+    }
+    j += "]}";
+    server.send(200, "application/json", j);
+}
+
+void handleParams() {
+    DryParams p = dry.getStaged();
+    String j = "{\"kp\":" + String(p.kp, 4) + ",\"ki\":" + String(p.ki, 4) + ",\"kd\":" + String(p.kd, 3) +
+               ",\"base\":" + p.baseSpeed + ",\"creep\":" + p.creepSpeed + ",\"turn\":" + p.turnSpeed + ",\"ct\":" + p.calTurnSpeed +
+               ",\"dec\":" + p.decideMm + ",\"mov\":" + p.moveMm + ",\"ts\":" + p.turnStartDeg + ",\"uts\":" + p.uTurnStartDeg +
+               ",\"end\":" + p.endBoxMm + ",\"dead\":" + p.deadEndMm + ",\"yk\":" + p.yawKp +
+               ",\"run\":" + p.runSpeed + ",\"rc\":" + p.runCreep + ",\"mt\":" + p.matchTolMm +
+               ",\"fs\":" + p.followSamples + ",\"tos\":" + p.takeoverSamples +
+               ",\"js\":" + p.juncSamples + ",\"cs\":" + p.calSamples + ",\"ws\":" + p.juncWinSamples + ",\"to\":" + p.irTimeoutUs + "}";
+    server.send(200, "application/json", j);
+}
+
+void handleSet() {
+    DryParams p = dry.getStaged();
+    p.kp              = argFloat("kp",   p.kp,              0.0f,   5.0f);
+    p.ki              = argFloat("ki",   p.ki,              0.0f,   5.0f);
+    p.kd              = argFloat("kd",   p.kd,              0.0f,  10.0f);
+    p.baseSpeed       = argInt("base",   p.baseSpeed,        30,    255);
+    p.creepSpeed      = argInt("creep",  p.creepSpeed,       30,    255);
+    p.turnSpeed       = argInt("turn",   p.turnSpeed,        30,    255);
+    p.calTurnSpeed    = argInt("ct",     p.calTurnSpeed,     30,    220);
+    p.decideMm        = argFloat("dec",  p.decideMm,        0.0f, 500.0f);
+    p.moveMm          = argFloat("mov",  p.moveMm,          0.0f, 500.0f);
+    p.turnStartDeg    = argFloat("ts",   p.turnStartDeg,    0.0f,  85.0f);
+    p.uTurnStartDeg   = argFloat("uts",  p.uTurnStartDeg,   0.0f, 175.0f);
+    p.endBoxMm        = argFloat("end",  p.endBoxMm,        1.0f, 500.0f);
+    p.deadEndMm       = argFloat("dead", p.deadEndMm,       1.0f, 500.0f);
+    p.yawKp           = argFloat("yk",   p.yawKp,           0.0f,  50.0f);
+    p.runSpeed        = argInt("run",    p.runSpeed,         30,    255);
+    p.runCreep        = argInt("rc",     p.runCreep,         30,    255);
+    p.matchTolMm      = argFloat("mt",   p.matchTolMm,      1.0f, 500.0f);
+    p.followSamples   = (uint8_t)argInt("fs",  p.followSamples,    1, 120);
+    p.takeoverSamples = (uint8_t)argInt("tos", p.takeoverSamples,  1, 120);
+    p.juncSamples     = (uint8_t)argInt("js",  p.juncSamples,      1, 120);
+    p.calSamples      = (uint8_t)argInt("cs",  p.calSamples,       1, 120);
+    p.juncWinSamples  = (uint8_t)argInt("ws",  p.juncWinSamples,   1, CTRL_MAX_JUNC_WIN);
+    p.irTimeoutUs     = (uint16_t)argInt("to", p.irTimeoutUs,    400, QTRX_TIMEOUT_US);
+    if (p.moveMm < p.decideMm) p.moveMm = p.decideMm;
+    dry.stageParams(p);
+    server.send(200, "text/plain", "ok");
+}
+
+void queue(uint8_t j) {
+    bool ok = false;
+    portENTER_CRITICAL(&mux);
+    if (!busy && job == 0) { job = j; ok = true; }
+    portEXIT_CRITICAL(&mux);
+    server.send(200, "text/plain", ok ? "started" : "busy");
+}
+
+void webTask(void *) { for (;;) { server.handleClient(); delay(2); } }
+#endif
+
+void setup() {
+    Serial.begin(115200);
+    pinMode(LED_PIN, OUTPUT);
+    digitalWrite(LED_PIN, LOW);
+    pinMode(BTN_PIN, INPUT_PULLUP);
+    snapMx = xSemaphoreCreateMutex();
+    motors.begin();
+    enc.begin();
+    sensors.begin();
+    imuReady = imu.begin();
+    if (imuReady) imu.calibrate();
+
+    dry.ledPin  = LED_PIN;
+    dry.tick    = publish;
+    ctrl.tick   = publish;
+    dry.tickMs  = 25;
+    ctrl.tickMs = 25;
+    if (!imuReady) {
+        dry.info.state = DR_ERROR;
+        strcpy(dry.info.status, "ERR: IMU not found (SDA=21, SCL=22)");
+    }
+
+    prefs.begin("projectx", false);
+    uint16_t cm[IR_SENSOR_COUNT], cx[IR_SENSOR_COUNT];
+    if (prefs.getBytesLength("cmin") == sizeof(cm) && prefs.getBytesLength("cmax") == sizeof(cx)) {
+        prefs.getBytes("cmin", cm, sizeof(cm)); prefs.getBytes("cmax", cx, sizeof(cx));
+        memcpy(sensors.calMin, cm, sizeof(cm)); memcpy(sensors.calMax, cx, sizeof(cx));
+        if (sensors.isCalibrated()) stage = 1;
+    }
+    if (ctrl.useRawThreshold && stage == 0) stage = 1;
+    DryParams sp;
+    if (prefs.getBytesLength("par18c") == sizeof(sp)) {
+        prefs.getBytes("par18c", &sp, sizeof(sp));
+        if (sp.moveMm < sp.decideMm) sp.moveMm = sp.decideMm;
+        sp.followSamples   = constrain(sp.followSamples,   (uint8_t)1, (uint8_t)120);
+        sp.takeoverSamples = constrain(sp.takeoverSamples, (uint8_t)1, (uint8_t)120);
+        sp.juncSamples     = constrain(sp.juncSamples,     (uint8_t)1, (uint8_t)120);
+        sp.calSamples      = constrain(sp.calSamples,      (uint8_t)1, (uint8_t)120);
+        sp.calTurnSpeed    = constrain(sp.calTurnSpeed,    30, 220);
+        sp.juncWinSamples  = constrain(sp.juncWinSamples,  (uint8_t)1, (uint8_t)CTRL_MAX_JUNC_WIN);
+        sp.irTimeoutUs     = constrain(sp.irTimeoutUs,     (uint16_t)400, (uint16_t)QTRX_TIMEOUT_US);
+        dry.loadParams(sp);
+    } else {
+        dry.loadParams(dry.p);
+    }
+    String rt = prefs.getString("route", "#");
+    if (rt != "#") { dry.setRoute(rt.c_str()); if (stage >= 1) stage = 2; }
+
+#if WIFI_ENABLED
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASS);
+    server.on("/",       []() { server.send_P(200, "text/html", PAGE); });
+    server.on("/state",  handleState);
+    server.on("/params", handleParams);
+    server.on("/set",    handleSet);
+    server.on("/start",  []() { queue(1); });
+    server.on("/cal",    []() { queue(2); });
+    server.on("/run",    []() { queue(3); });
+    server.on("/save",   []() { queue(4); });
+    server.on("/imucal", []() { queue(5); });
+    server.on("/reset",  []() { queue(6); });
+    server.on("/trace",   handleTrace);
+    server.on("/samples", []() { queue(7); });
+    server.on("/live",    []() { queue(8); });
+    server.on("/estop",  []() { dry.emergencyStop(); server.send(200, "text/plain", "stopped"); });
+    server.on("/reboot", []() {
+        dry.emergencyStop();
+        server.send(200, "text/plain", "rebooting");
+        delay(250);
+        ESP.restart();
+    });
+    server.begin();
+    xTaskCreatePinnedToCore(webTask, "web", 8192, NULL, 1, NULL, 0);
+    Serial.printf("Dashboard -> http://%s\n", WiFi.softAPIP().toString().c_str());
+#else
+    WiFi.disconnect(true, true);
+    WiFi.mode(WIFI_OFF);
+    Serial.println("Competition Mode: Wi-Fi OFF (Button: 1=Cal, 2=Dry Run, 3=Actual Run)");
+#endif
+}
+
+void loop() {
+
+    static bool     btnPrev     = HIGH;
+    static uint32_t btnDebounce = 0;
+    static uint32_t btnLastRel  = 0;
+    static uint8_t  btnClicks   = 0;
+    static constexpr uint32_t BTN_DEBOUNCE_MS  = 35;
+    static constexpr uint32_t BTN_MULTI_WIN_MS = 450;
+
+    if (!busy) {
+        bool rawBtn = digitalRead(BTN_PIN);
+        uint32_t nowMs = millis();
+        if (rawBtn != btnPrev && (nowMs - btnDebounce >= BTN_DEBOUNCE_MS)) {
+            btnDebounce = nowMs;
+            btnPrev = rawBtn;
+            if (rawBtn == HIGH) {
+                if (btnClicks < 3) btnClicks++;
+                btnLastRel = nowMs;
+            }
+        }
+        if (btnClicks > 0 && btnPrev == HIGH &&
+            (btnClicks >= 3 || (nowMs - btnLastRel >= BTN_MULTI_WIN_MS))) {
+            uint8_t targetJob = (btnClicks == 1) ? 2 : (btnClicks == 2) ? 1 : 3;
+            btnClicks = 0;
+            portENTER_CRITICAL(&mux);
+            if (job == 0) job = targetJob;
+            portEXIT_CRITICAL(&mux);
+        }
+    } else {
+        btnClicks = 0;
+        btnPrev   = digitalRead(BTN_PIN);
+    }
+
+    uint8_t j = 0;
+    portENTER_CRITICAL(&mux);
+    if (job) { j = job; job = 0; busy = true; }
+    portEXIT_CRITICAL(&mux);
+
+    if (j == 4) {
+        DryParams sp = dry.getStaged();
+        prefs.putBytes("par18c", &sp, sizeof(sp));
+        dry.applyPending();
+        dry.info.state = DR_IDLE;
+        strcpy(dry.info.status, "Params saved to flash");
+    } else if (j == 6) {
+        dry.resetState(true, imuReady);
+        prefs.remove("route");
+        stage = dry.hasValidIRCal() ? 1 : 0;
+    } else if (j == 7) {
+        dry.collectAndPrintSamples();
+    } else if (j == 8) {
+        dry.unlockLiveTrace();
+    } else if (j) {
+        if (!imuReady) {
+            dry.info.state = DR_ERROR;
+            strcpy(dry.info.status, "ERR: IMU not found (SDA=21, SCL=22)");
+            Serial.println(dry.info.status);
+        } else {
+            if (j == 1) { if (dry.run()) { prefs.putString("route", dry.route()); stage = 2; } }
+            if (j == 2) {
+                if (dry.calibrate360()) {
+                    prefs.putBytes("cmin", sensors.calMin, IR_SENSOR_COUNT * sizeof(uint16_t));
+                    prefs.putBytes("cmax", sensors.calMax, IR_SENSOR_COUNT * sizeof(uint16_t));
+                    if (stage == 0) stage = 1;
+                }
+            }
+            if (j == 3) dry.replay();
+            if (j == 5) dry.calibrateIMU(true);
+        }
+    }
+    if (j) { busy = false; dry.applyPending(); ctrl.detectLine(ctrl.detectSamples); publish(); }
+
+    if (imuReady) imu.update();
+    static uint32_t last = 0;
+    if (millis() - last >= 80) {
+        last = millis();
+        dry.applyPending();
+        ctrl.detectLine(ctrl.detectSamples);
+        if (!dry.trace.locked) dry.snapshotRollingWindow("LIVE", false);
+        publish();
+    }
+}
+
+============================================================
+FILE: encoder/encoder.h
+============================================================
+#pragma once
+#include <Arduino.h>
+#include <soc/gpio_reg.h>
+
+#if __has_include("../config.h")
+  #include "../config.h"
+#elif __has_include("config.h")
+  #include "config.h"
+#else
+  #error "config.h not found! Place config.h in the project root or sketch folder."
+#endif
+
+static_assert(PIN_ENC_L_A >= 32 && PIN_ENC_L_B >= 32 &&
+              PIN_ENC_R_A >= 32 && PIN_ENC_R_B >= 32,
+              "Encoder pins in config.h must be GPIO 32..39 to use GPIO_IN1_REG");
+
+DRAM_ATTR static const int8_t _ENC_QEM[16] = {
+    0,  1, -1,  0,
+   -1,  0,  0,  1,
+    1,  0,  0, -1,
+    0, -1,  1,  0
+};
+
+static volatile int32_t _encRawL  = 0;
+static volatile int32_t _encRawR  = 0;
+static volatile uint8_t _encPrevL = 0;
+static volatile uint8_t _encPrevR = 0;
+static portMUX_TYPE     _encMux   = portMUX_INITIALIZER_UNLOCKED;
+
+static void IRAM_ATTR _isrEncL() {
+    uint32_t in = REG_READ(GPIO_IN1_REG);
+    uint8_t cur = (((in >> (PIN_ENC_L_A - 32)) & 1) << 1) | ((in >> (PIN_ENC_L_B - 32)) & 1);
+    _encRawL += _ENC_QEM[(_encPrevL << 2) | cur];
+    _encPrevL = cur;
+}
+
+static void IRAM_ATTR _isrEncR() {
+    uint32_t in = REG_READ(GPIO_IN1_REG);
+    uint8_t cur = (((in >> (PIN_ENC_R_A - 32)) & 1) << 1) | ((in >> (PIN_ENC_R_B - 32)) & 1);
+    _encRawR += _ENC_QEM[(_encPrevR << 2) | cur];
+    _encPrevR = cur;
+}
+
+class Encoders {
+public:
+
+    void begin() {
+        pinMode(PIN_ENC_L_A, INPUT);
+        pinMode(PIN_ENC_L_B, INPUT);
+        pinMode(PIN_ENC_R_A, INPUT);
+        pinMode(PIN_ENC_R_B, INPUT);
+
+        uint32_t in = REG_READ(GPIO_IN1_REG);
+        _encPrevL = (((in >> (PIN_ENC_L_A - 32)) & 1) << 1) | ((in >> (PIN_ENC_L_B - 32)) & 1);
+        _encPrevR = (((in >> (PIN_ENC_R_A - 32)) & 1) << 1) | ((in >> (PIN_ENC_R_B - 32)) & 1);
+
+        reset();
+
+        attachInterrupt(digitalPinToInterrupt(PIN_ENC_L_A), _isrEncL, CHANGE);
+        attachInterrupt(digitalPinToInterrupt(PIN_ENC_L_B), _isrEncL, CHANGE);
+        attachInterrupt(digitalPinToInterrupt(PIN_ENC_R_A), _isrEncR, CHANGE);
+        attachInterrupt(digitalPinToInterrupt(PIN_ENC_R_B), _isrEncR, CHANGE);
+    }
+
+    void reset() {
+        portENTER_CRITICAL(&_encMux);
+        _encRawL = 0;
+        _encRawR = 0;
+        portEXIT_CRITICAL(&_encMux);
+    }
+
+    void getTicks(int32_t &left, int32_t &right) const {
+        portENTER_CRITICAL(&_encMux);
+        left  = _encRawL * ENC_L_DIR;
+        right = _encRawR * ENC_R_DIR;
+        portEXIT_CRITICAL(&_encMux);
+    }
+
+    int32_t getTicksL() const { int32_t l, r; getTicks(l, r); return l; }
+    int32_t getTicksR() const { int32_t l, r; getTicks(l, r); return r; }
+
+    void getDistMM(float &dL, float &dR, float &dAvg) const {
+        int32_t l, r;
+        getTicks(l, r);
+        dL   = (float)l / TICKS_PER_MM;
+        dR   = (float)r / TICKS_PER_MM;
+        dAvg = 0.5f * (dL + dR);
+    }
+
+    float getDistL()   const { return (float)getTicksL() / TICKS_PER_MM; }
+    float getDistR()   const { return (float)getTicksR() / TICKS_PER_MM; }
+    float getDistAvg() const { float l, r, a; getDistMM(l, r, a); return a; }
+};
+
+============================================================
+FILE: imu/imu.h
+============================================================
+#pragma once
+#include <Arduino.h>
+#include <Wire.h>
+#include <math.h>
+
+#if __has_include("../config.h")
+  #include "../config.h"
+#elif __has_include("config.h")
+  #include "config.h"
+#else
+  #error "config.h not found! Place config.h in the project root or sketch folder."
+#endif
+
+class IMU {
+public:
+    bool    found      = false;
+    bool    calibrated = false;
+    uint8_t addr       = IMU_I2C_ADDR;
+    uint8_t whoAmI     = 0;
+
+    float   yawDeg     = 0.0f;
+    float   gyroZ      = 0.0f;
+    float   gyroBias   = 0.0f;
+    int     lastSpread = 0;
+
+    bool begin() {
+        Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
+        Wire.setClock(IMU_I2C_INIT_FREQ);
+        delay(20);
+
+        const uint8_t addrs[2] = {
+            IMU_I2C_ADDR,
+            (uint8_t)(IMU_I2C_ADDR == 0x6B ? 0x6A : 0x6B)
+        };
+
+        found = false;
+        for (uint8_t a : addrs) {
+            addr   = a;
+            whoAmI = readReg(0x0F);
+
+            if (whoAmI == 0x69 || whoAmI == 0x6A || whoAmI == 0x6B ||
+                whoAmI == 0x6C || whoAmI == 0x70) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) return false;
+
+        writeReg(0x12, 0x01);
+        delay(50);
+        writeReg(0x12, 0x44);
+        writeReg(0x10, 0x00);
+        writeReg(0x11, 0x68);
+        delay(80);
+
+        Wire.setClock(IMU_I2C_FREQ);
+        _lastUs = micros();
+        return true;
+    }
+
+    bool calibrate(int samples = IMU_CAL_SAMPLES) {
+        if (!found) return false;
+        delay(IMU_CAL_SETTLE_MS);
+
+        int discarded = 0;
+        uint32_t t0 = millis();
+        while (discarded < IMU_CAL_DISCARD && millis() - t0 < 500) {
+            if (readReg(0x1E) & 0x02) {
+                int16_t dummy = 0;
+                if (readGyroZRaw(dummy)) discarded++;
+            }
+            yield();
+        }
+
+        int64_t sum = 0;
+        int16_t mn = 32767, mx = -32768;
+        int count = 0;
+        t0 = millis();
+        while (count < samples && millis() - t0 < 3000) {
+            if (readReg(0x1E) & 0x02) {
+                int16_t raw = 0;
+                if (readGyroZRaw(raw)) {
+                    sum += raw;
+                    if (raw < mn) mn = raw;
+                    if (raw > mx) mx = raw;
+                    count++;
+                }
+            }
+            yield();
+        }
+
+        if (count < 50) return false;
+
+        gyroBias   = (float)sum / (float)count;
+        lastSpread = (int)(mx - mn);
+        yawDeg     = 0.0f;
+        gyroZ      = 0.0f;
+        _prevGyroZ = 0.0f;
+        calibrated = true;
+        _lastUs    = micros();
+        return true;
+    }
+
+    void update(bool fastPoll = false) {
+        if (!found) return;
+        uint32_t pollNow = micros();
+        uint32_t minGap = fastPoll ? 300UL : 1200UL;
+        if ((uint32_t)(pollNow - _lastPollUs) < minGap) return;
+        _lastPollUs = pollNow;
+        if ((readReg(0x1E) & 0x02) == 0) return;
+
+        int16_t raw = 0;
+        if (!readGyroZRaw(raw)) return;
+
+        uint32_t now = micros();
+        float dt = (now - _lastUs) * 1e-6f;
+        _lastUs = now;
+        if (dt <= 0.0f || dt > IMU_MAX_DT_S) return;
+
+        float bias = calibrated ? gyroBias : 0.0f;
+        float gz   = (raw - bias) * IMU_GYRO_SENS_DPS * YAW_SIGN;
+        if (calibrated && fabsf(gz) < IMU_GYRO_DEADBAND_DPS) gz = 0.0f;
+
+        yawDeg    += 0.5f * (_prevGyroZ + gz) * dt;
+        _prevGyroZ = gz;
+        gyroZ      = gz;
+    }
+
+    void zeroYaw() {
+        if (found && (readReg(0x1E) & 0x02)) {
+            int16_t dummy = 0;
+            readGyroZRaw(dummy);
+        }
+        yawDeg      = 0.0f;
+        gyroZ       = 0.0f;
+        _prevGyroZ  = 0.0f;
+        _lastUs     = micros();
+        _lastPollUs = 0;
+    }
+
+private:
+    float    _prevGyroZ = 0.0f;
+    uint32_t _lastUs    = 0;
+    uint32_t _lastPollUs = 0;
+
+    void writeReg(uint8_t reg, uint8_t val) {
+        Wire.beginTransmission(addr);
+        Wire.write(reg);
+        Wire.write(val);
+        Wire.endTransmission();
+    }
+
+    uint8_t readReg(uint8_t reg) {
+        Wire.beginTransmission(addr);
+        Wire.write(reg);
+        Wire.endTransmission(false);
+        if (Wire.requestFrom(addr, (uint8_t)1) != 1) return 0;
+        return Wire.read();
+    }
+
+    bool readGyroZRaw(int16_t &out) {
+        Wire.beginTransmission(addr);
+        Wire.write(0x26);
+        if (Wire.endTransmission(false) != 0) return false;
+        if (Wire.requestFrom(addr, (uint8_t)2) != 2) return false;
+        uint8_t lo = Wire.read();
+        uint8_t hi = Wire.read();
+        out = (int16_t)((hi << 8) | lo);
+        return true;
+    }
+};
+
+============================================================
+FILE: motor/motor.h
+============================================================
+#pragma once
+#include <Arduino.h>
+
+#if __has_include("../config.h")
+  #include "../config.h"
+#elif __has_include("config.h")
+  #include "config.h"
+#else
+  #error "config.h not found! Place config.h in the project root or sketch folder."
+#endif
+
+class Motors {
+public:
+    int16_t pwmL = 0;
+    int16_t pwmR = 0;
+
+    void begin() {
+        pinMode(PIN_PWMA, OUTPUT);
+        pinMode(PIN_AIN1, OUTPUT);
+        pinMode(PIN_AIN2, OUTPUT);
+        pinMode(PIN_PWMB, OUTPUT);
+        pinMode(PIN_BIN1, OUTPUT);
+        pinMode(PIN_BIN2, OUTPUT);
+        stop();
+    }
+
+    void setMotors(int leftPwm, int rightPwm) {
+        pwmL = (int16_t)constrain(leftPwm,  -255, 255);
+        pwmR = (int16_t)constrain(rightPwm, -255, 255);
+        driveChannel(PIN_AIN1, PIN_AIN2, PIN_PWMA, pwmL * LEFT_MOTOR_DIR);
+        driveChannel(PIN_BIN1, PIN_BIN2, PIN_PWMB, pwmR * RIGHT_MOTOR_DIR);
+    }
+
+    void stop() {
+        pwmL = pwmR = 0;
+        digitalWrite(PIN_AIN1, LOW);  digitalWrite(PIN_AIN2, LOW);  analogWrite(PIN_PWMA, 0);
+        digitalWrite(PIN_BIN1, LOW);  digitalWrite(PIN_BIN2, LOW);  analogWrite(PIN_PWMB, 0);
+    }
+
+    void brake() {
+        pwmL = pwmR = 0;
+        digitalWrite(PIN_AIN1, HIGH); digitalWrite(PIN_AIN2, HIGH); analogWrite(PIN_PWMA, 0);
+        digitalWrite(PIN_BIN1, HIGH); digitalWrite(PIN_BIN2, HIGH); analogWrite(PIN_PWMB, 0);
+    }
+
+private:
+    void driveChannel(uint8_t in1, uint8_t in2, uint8_t pwmPin, int spd) {
+        if (spd > 0) {
+            digitalWrite(in1, HIGH);
+            digitalWrite(in2, LOW);
+            analogWrite(pwmPin, spd);
+        } else if (spd < 0) {
+            digitalWrite(in1, LOW);
+            digitalWrite(in2, HIGH);
+            analogWrite(pwmPin, -spd);
+        } else {
+            digitalWrite(in1, LOW);
+            digitalWrite(in2, LOW);
+            analogWrite(pwmPin, 0);
+        }
+    }
+};
+
+============================================================
+FILE: motor/motor.ino
+============================================================
+#include <WiFi.h>
+#include <WebServer.h>
+#include "motor.h"
+
+#define WIFI_AP_SSID       "LMS_PROJECTX_AP"
+#define WIFI_AP_PASS       "projectx123"
+#define MANUAL_TIMEOUT_MS  400
+
+Motors    motors;
+WebServer server(80);
+
+bool          isDriving = false;
+unsigned long lastCmdMs = 0;
+
+static const char INDEX_HTML[] PROGMEM = R"HTML(
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ProjectX Motor Control</title>
+<style>
+  :root{--bg:#070b14;--card:#101728;--bdr:#22304d;--txt:#e6eef8;--mut:#8b9bb8;--cy:#00e5ff;--rd:#ff3b5c;--gn:#00e676}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  .card{width:100%;max-width:340px;background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .hdr h1{font-size:15px;letter-spacing:.6px;color:var(--cy)}
+  .pill{font:700 11px ui-monospace,monospace;padding:3px 9px;border-radius:99px;background:#1a2540;color:var(--mut)}
+  .pill.on{background:rgba(0,230,118,.18);color:var(--gn)}
+  .dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 16px}
+  button{height:68px;border-radius:12px;border:1px solid rgba(0,229,255,.3);background:#152038;color:var(--cy);font-size:22px;font-weight:700;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+  button.act{background:var(--cy);color:#070b14;box-shadow:0 0 18px rgba(0,229,255,.55)}
+  .stop{background:var(--rd);border-color:var(--rd);color:#fff;font-size:14px;letter-spacing:.5px}
+  .stop:active{opacity:.8}
+  .spd{background:#0b101e;border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+  .spd-top{display:flex;justify-content:space-between;font:700 12px ui-monospace,monospace;color:var(--mut);margin-bottom:6px}
+  .spd-top b{color:var(--cy)}
+  input[type=range]{width:100%;accent-color:var(--cy);cursor:pointer}
+  .stat{background:#0b101e;border:1px solid var(--bdr);border-radius:10px;padding:8px 10px;font:12px ui-monospace,monospace;color:var(--mut);display:flex;justify-content:space-between}
+  .stat b{color:var(--txt)}
+  .hint{margin-top:10px;text-align:center;font-size:11px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="hdr">
+    <h1>MOTOR TEST</h1>
+    <span id="state" class="pill">STOPPED</span>
+  </div>
+
+  <div class="dpad">
+    <span></span>
+    <button data-dir="fwd" title="Forward (W / Up)">&#9650;</button>
+    <span></span>
+    <button data-dir="left" title="Left (A / Left)">&#9664;</button>
+    <button class="stop" onclick="stopDrive()" title="Brake (Space)">STOP</button>
+    <button data-dir="right" title="Right (D / Right)">&#9654;</button>
+    <span></span>
+    <button data-dir="back" title="Backward (S / Down)">&#9660;</button>
+    <span></span>
+  </div>
+
+  <div class="spd">
+    <div class="spd-top"><span>PWM SPEED</span><b id="pwmVal">120</b></div>
+    <input id="pwm" type="range" min="40" max="255" step="5" value="120" oninput="document.getElementById('pwmVal').textContent=this.value">
+  </div>
+
+  <div class="stat">
+    <span>PWM L/R: <b id="lr">0 / 0</b></span>
+    <span>Failsafe: <b>400ms</b></span>
+  </div>
+  <div class="hint">Hold button or WASD / Arrow keys &middot; Release or Space = brake</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = { fwd: 'FORWARD', back: 'BACKWARD', left: 'LEFT', right: 'RIGHT' };
+let activeDir = null, hbTimer = null, heldKey = null;
+
+function sendDrive(dir) {
+  const pwm = $('pwm').value;
+  fetch(`/drive?dir=${dir}&pwm=${pwm}`)
+    .then(r => r.text())
+    .then(txt => { $('lr').textContent = txt; })
+    .catch(() => {});
+}
+
+function setUI(dir) {
+  const s = $('state');
+  s.textContent = dir ? LABELS[dir] : 'STOPPED';
+  s.className = 'pill' + (dir ? ' on' : '');
+  document.querySelectorAll('[data-dir]').forEach(b => b.classList.toggle('act', b.dataset.dir === dir));
+}
+
+function startDrive(dir) {
+  if (activeDir === dir) return;
+  clearInterval(hbTimer);
+  activeDir = dir;
+  sendDrive(dir);
+  hbTimer = setInterval(() => sendDrive(dir), 150);
+  setUI(dir);
+}
+
+function stopDrive() {
+  clearInterval(hbTimer);
+  hbTimer = null;
+  if (activeDir !== null) {
+    activeDir = null;
+    sendDrive('stop');
+  } else {
+    sendDrive('stop');
+  }
+  setUI(null);
+}
+
+document.querySelectorAll('[data-dir]').forEach(btn => {
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); startDrive(btn.dataset.dir); });
+  ['pointerup', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stopDrive));
+  btn.addEventListener('pointerleave', e => { if (e.buttons) stopDrive(); });
+});
+
+const KEY_MAP = {
+  ArrowUp: 'fwd', w: 'fwd', W: 'fwd',
+  ArrowDown: 'back', s: 'back', S: 'back',
+  ArrowLeft: 'left', a: 'left', A: 'left',
+  ArrowRight: 'right', d: 'right', D: 'right'
+};
+document.addEventListener('keydown', e => {
+  if (e.key === ' ') { e.preventDefault(); heldKey = null; stopDrive(); return; }
+  const dir = KEY_MAP[e.key];
+  if (dir && !e.repeat) { e.preventDefault(); heldKey = e.key; startDrive(dir); }
+});
+document.addEventListener('keyup', e => { if (e.key === heldKey) { heldKey = null; stopDrive(); } });
+window.addEventListener('blur', () => { heldKey = null; stopDrive(); });
+</script>
+</body>
+</html>
+)HTML";
+
+void handleRoot() {
+    server.send_P(200, "text/html", INDEX_HTML);
+}
+
+void handleDrive() {
+    String dir = server.arg("dir");
+    int    pwm = constrain(server.arg("pwm").toInt(), 40, 255);
+
+    if (dir == "fwd") {
+        motors.setMotors(pwm, pwm);
+        isDriving = true;
+        lastCmdMs = millis();
+    } else if (dir == "back") {
+        motors.setMotors(-pwm, -pwm);
+        isDriving = true;
+        lastCmdMs = millis();
+    } else if (dir == "left") {
+        motors.setMotors(-pwm, pwm);
+        isDriving = true;
+        lastCmdMs = millis();
+    } else if (dir == "right") {
+        motors.setMotors(pwm, -pwm);
+        isDriving = true;
+        lastCmdMs = millis();
+    } else {
+        motors.brake();
+        isDriving = false;
+    }
+
+    server.send(200, "text/plain", String(motors.pwmL) + " / " + String(motors.pwmR));
+}
+
+void setup() {
+    Serial.begin(115200);
+    motors.begin();
+
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASS);
+
+    server.on("/", handleRoot);
+    server.on("/drive", handleDrive);
+    server.begin();
+
+    Serial.printf("Motor Dashboard -> http://%s (AP: %s | PASS: %s)\n",
+                  WiFi.softAPIP().toString().c_str(), WIFI_AP_SSID, WIFI_AP_PASS);
+}
+
+void loop() {
+    server.handleClient();
+
+    if (isDriving && (millis() - lastCmdMs > MANUAL_TIMEOUT_MS)) {
+        motors.brake();
+        isDriving = false;
+    }
+}
+
+============================================================
+FILE: sensors/sensors.h
+============================================================
+#pragma once
+#include <Arduino.h>
+#include <math.h>
+#include <new>
+#if defined(ESP32)
+  #include <soc/gpio_reg.h>
+#endif
+
+#if __has_include("../config.h")
+  #include "../config.h"
+#elif __has_include("config.h")
+  #include "config.h"
+#else
+  #error "config.h not found! Place config.h in the project root or sketch folder."
+#endif
+
+class Sensors {
+public:
+    static constexpr const uint8_t* PINS = IR_PINS;
+
+    uint16_t raw[IR_SENSOR_COUNT]    = {0};
+    uint16_t calVal[IR_SENSOR_COUNT] = {0};
+    uint16_t calMin[IR_SENSOR_COUNT];
+    uint16_t calMax[IR_SENSOR_COUNT];
+    uint16_t activeTimeoutUs = QTRX_FAST_TIMEOUT_US;
+
+    Sensors() {
+        resetCalibration();
+    }
+
+    void begin() {
+        _pinMask = 0;
+        _fastBank0 = true;
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+
+            pinMode(IR_PINS[i], OUTPUT);
+            digitalWrite(IR_PINS[i], HIGH);
+            pinMode(IR_PINS[i], INPUT);
+            if (IR_PINS[i] < 32) {
+                _pinBit[i] = (1UL << IR_PINS[i]);
+                _pinMask  |= _pinBit[i];
+            } else {
+                _fastBank0 = false;
+                _pinBit[i] = 0;
+            }
+        }
+    }
+
+    void resetCalibration() {
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            calMin[i] = QTRX_TIMEOUT_US;
+            calMax[i] = 0;
+        }
+    }
+
+    bool isChannelCalibrated(uint8_t i) const {
+        return (i < IR_SENSOR_COUNT) && (calMax[i] > calMin[i] + IR_MIN_CAL_SPREAD_US);
+    }
+
+    bool isCalibrated() const {
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            if (!isChannelCalibrated(i)) return false;
+        }
+        return true;
+    }
+
+    const uint16_t* readRaw(uint16_t* out = nullptr, uint16_t timeoutUs = 0) {
+        uint16_t to = (timeoutUs > 0) ? timeoutUs : activeTimeoutUs;
+        readRawOnce(raw, to);
+        if (out) {
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) out[i] = raw[i];
+        }
+        return raw;
+    }
+
+    void calibrate(uint32_t durationMs) {
+        uint16_t a[IR_SENSOR_COUNT], b[IR_SENSOR_COUNT], c[IR_SENSOR_COUNT];
+        uint16_t cap = DR_CAL_MAX_SAMPLES;
+        uint16_t* hist = new (std::nothrow) uint16_t[(size_t)IR_SENSOR_COUNT * cap];
+        if (!hist) { cap = 256; hist = new (std::nothrow) uint16_t[(size_t)IR_SENSOR_COUNT * cap]; }
+        auto H = [&](uint8_t ch, uint16_t idx) -> uint16_t& { return hist[(size_t)ch * cap + idx]; };
+        uint16_t cnt = 0;
+        uint16_t stride = 1, seen = 0;
+        uint32_t t0 = millis();
+        while (millis() - t0 < durationMs) {
+            readRawOnce(a, QTRX_TIMEOUT_US);
+            readRawOnce(b, QTRX_TIMEOUT_US);
+            readRawOnce(c, QTRX_TIMEOUT_US);
+            bool take = ((seen++ % stride) == 0);
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                uint16_t m = median3(a[i], b[i], c[i]);
+                raw[i] = m;
+                if (hist) {
+                    if (take && cnt < cap) H(i, cnt) = m;
+                } else {
+                    if (m < calMin[i]) calMin[i] = m;
+                    if (m > calMax[i]) calMax[i] = m;
+                }
+            }
+            if (hist && take) {
+                cnt++;
+                if (cnt >= cap) {
+                    uint16_t half = cnt / 2;
+                    for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                        for (uint16_t k = 0; k < half; k++) H(i, k) = H(i, (uint16_t)(k * 2));
+                    }
+                    cnt = half;
+                    stride = (uint16_t)min((int)stride * 2, 64);
+                }
+            }
+            yield();
+        }
+        if (hist && cnt > 0) {
+            uint16_t trim = (cnt >= 20) ? (uint16_t)((cnt * DR_CAL_TRIM_PCT) / 100U)
+                                        : ((cnt >= 3) ? 1 : 0);
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                sortU16(&hist[(size_t)i * cap], cnt);
+                calMin[i] = H(i, trim);
+                calMax[i] = H(i, (uint16_t)(cnt - 1 - trim));
+            }
+        }
+        delete[] hist;
+        Serial.print("calMin: ");
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) { Serial.print(calMin[i]); Serial.print(' '); }
+        Serial.print("| calMax: ");
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) { Serial.print(calMax[i]); Serial.print(' '); }
+        Serial.println();
+    }
+
+    const uint16_t* readCalibrated(uint16_t* out = nullptr) {
+        uint16_t to = constrain(activeTimeoutUs, (uint16_t)400, (uint16_t)QTRX_TIMEOUT_US);
+        readRawOnce(raw, to);
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            uint16_t lo = (calMin[i] == 0) ? 1 : calMin[i];
+            uint16_t hi = calMax[i];
+            if (hi <= lo + IR_NORM_MIN_SPREAD_US) {
+                calVal[i] = 1000;
+            } else {
+                uint16_t v = raw[i];
+                if (v <= lo) {
+                    calVal[i] = 0;
+                } else if (v >= hi || v >= to) {
+                    calVal[i] = 1000;
+                } else {
+                    uint32_t num = (uint32_t)(v - lo) * (uint32_t)hi * 1000UL;
+                    uint32_t den = (uint32_t)v * (uint32_t)(hi - lo);
+                    uint32_t n   = (num + (den >> 1)) / den;
+                    calVal[i]    = (n > 1000UL) ? 1000 : (uint16_t)n;
+                }
+            }
+            if (out) out[i] = calVal[i];
+        }
+        return calVal;
+    }
+
+private:
+    uint32_t _pinMask = 0;
+    uint32_t _pinBit[IR_SENSOR_COUNT] = {0};
+#if defined(ESP32)
+    portMUX_TYPE _rcMux = portMUX_INITIALIZER_UNLOCKED;
+#endif
+    bool     _fastBank0 = false;
+
+    static void sortU16(uint16_t* a, uint16_t n) {
+        for (uint16_t gap = n >> 1; gap > 0; gap >>= 1) {
+            for (uint16_t i = gap; i < n; i++) {
+                uint16_t key = a[i];
+                uint16_t j = i;
+                while (j >= gap && a[j - gap] > key) {
+                    a[j] = a[j - gap];
+                    j -= gap;
+                }
+                a[j] = key;
+            }
+        }
+    }
+
+    static uint16_t median3(uint16_t x, uint16_t y, uint16_t z) {
+        if (x > y) { uint16_t t = x; x = y; y = t; }
+        if (y > z) { uint16_t t = y; y = z; z = t; }
+        if (x > y) { uint16_t t = x; x = y; y = t; }
+        return y;
+    }
+
+    void readRawOnce(uint16_t dst[IR_SENSOR_COUNT], uint16_t timeoutUs) {
+        if (timeoutUs < 200) timeoutUs = 200;
+#if defined(ESP32)
+        if (_fastBank0 && _pinMask != 0) {
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) dst[i] = timeoutUs;
+
+            portENTER_CRITICAL(&_rcMux);
+            REG_WRITE(GPIO_OUT_W1TS_REG, _pinMask);
+            REG_WRITE(GPIO_ENABLE_W1TS_REG, _pinMask);
+            delayMicroseconds(QTRX_CHARGE_US);
+            REG_WRITE(GPIO_ENABLE_W1TC_REG, _pinMask);
+            uint32_t tStart = micros();
+            portEXIT_CRITICAL(&_rcMux);
+            uint32_t pending = _pinMask;
+
+            while (pending) {
+                uint32_t elapsed = micros() - tStart;
+                if (elapsed >= timeoutUs) break;
+                uint32_t fallen = pending & ~REG_READ(GPIO_IN_REG);
+                if (fallen) {
+                    uint16_t tNow = (uint16_t)elapsed;
+                    for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                        if (fallen & _pinBit[i]) dst[i] = tNow;
+                    }
+                    pending &= ~fallen;
+                }
+            }
+            return;
+        }
+#endif
+
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            pinMode(IR_PINS[i], OUTPUT);
+            digitalWrite(IR_PINS[i], HIGH);
+            dst[i] = timeoutUs;
+        }
+        delayMicroseconds(QTRX_CHARGE_US);
+
+        uint32_t tStart = micros();
+        uint8_t  doneMask = 0;
+        const uint8_t fullMask = (uint8_t)((1U << IR_SENSOR_COUNT) - 1U);
+
+        for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+            pinMode(IR_PINS[i], INPUT);
+        }
+
+        while (doneMask != fullMask) {
+            uint32_t elapsed = micros() - tStart;
+            if (elapsed >= timeoutUs) break;
+            uint16_t tNow = (uint16_t)elapsed;
+            for (uint8_t i = 0; i < IR_SENSOR_COUNT; i++) {
+                uint8_t bit = (uint8_t)(1U << i);
+                if (!(doneMask & bit) && digitalRead(IR_PINS[i]) == LOW) {
+                    dst[i] = tNow;
+                    doneMask |= bit;
+                }
+            }
+        }
+    }
+};
+
+============================================================
+FILE: sensors/sensors.ino
+============================================================
+#include "sensors.h"
+
+Sensors ir;
+uint16_t raw[IR_SENSOR_COUNT];
+uint16_t cal[IR_SENSOR_COUNT];
+unsigned long lastPrint = 0;
+
+void setup() {
+    Serial.begin(115200);
+    delay(300);
+
+    unsigned long t0 = millis();
+    while (millis() - t0 < 4000) {
+        Serial.println("beginning test");
+        delay(200);
+        yield();
+    }
+
+    for (int i = 0; i < IR_SENSOR_COUNT; i++) {
+        ir.calMin[i] = QTRX_TIMEOUT_US;
+        ir.calMax[i] = 0;
+    }
+
+    unsigned long t1 = millis();
+    unsigned long lastRawPrint = 0;
+    while (millis() - t1 < 10000) {
+        ir.readRaw(raw);
+        for (int i = 0; i < IR_SENSOR_COUNT; i++) {
+            if (raw[i] < ir.calMin[i]) ir.calMin[i] = raw[i];
+            if (raw[i] > ir.calMax[i]) ir.calMax[i] = raw[i];
+        }
+
+        if (millis() - lastRawPrint >= 150) {
+            lastRawPrint = millis();
+            Serial.print("raw: ");
+            for (int i = 0; i < IR_SENSOR_COUNT; i++) {
+                Serial.printf("%4u ", raw[i]);
+            }
+            Serial.println();
+        }
+        delay(2);
+        yield();
+    }
+
+    Serial.println("=== Sensor Calibration (us) ===");
+    for (int i = 0; i < IR_SENSOR_COUNT; i++) {
+        Serial.printf("S%d (GPIO %2u) -> calMin: %4u | calMax: %4u\n",
+                      i, IR_PINS[i], ir.calMin[i], ir.calMax[i]);
+    }
+    Serial.println("normalised -----");
+}
+
+void loop() {
+
+    ir.readCalibrated(cal);
+
+    if (millis() - lastPrint >= 150) {
+        lastPrint = millis();
+        Serial.print("normalised ----- ");
+        for (int i = 0; i < IR_SENSOR_COUNT; i++) {
+            Serial.printf("%4u ", cal[i]);
+        }
+        Serial.println();
+    }
+}
